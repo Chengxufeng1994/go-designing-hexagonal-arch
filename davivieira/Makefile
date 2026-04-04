@@ -3,10 +3,10 @@ SHELL := /bin/sh
 .DEFAULT_GOAL := help
 
 MODULE := davivieira
-APP := app
+APP := networkcli
 BIN_DIR := bin
 BIN := $(BIN_DIR)/$(APP)
-CMD_PATH := ./cmd/app
+CMD_PATH := ./cmd/networkcli
 GCI_TOOL := github.com/daixiang0/gci
 GOFUMPT_TOOL := mvdan.cc/gofumpt
 GOLINES_TOOL := github.com/segmentio/golines
@@ -17,7 +17,7 @@ GOLANGCI_LINT_TOOL := github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 help:
 	@printf "%-12s %s\n" "help" "Show available local development commands."
 	@printf "%-12s %s\n" "install" "Sync module dependencies with go mod tidy/download."
-	@printf "%-12s %s\n" "dev" "Run the app from ./cmd/app."
+	@printf "%-12s %s\n" "dev" "Run the CLI app from ./cmd/networkcli."
 	@printf "%-12s %s\n" "fmt" "Format code with gci, gofumpt, and golines via go tool."
 	@printf "%-12s %s\n" "lint" "Run golangci-lint with the repo config via go tool."
 	@printf "%-12s %s\n" "test" "Run the Go test suite."

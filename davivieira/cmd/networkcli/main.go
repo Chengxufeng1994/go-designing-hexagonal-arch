@@ -1,8 +1,8 @@
 package main
 
 import (
-	"fmt"
 	"log"
+	"os"
 
 	inputport "davivieira/internal/application/ports/input"
 	"davivieira/internal/domain/service"
@@ -16,15 +16,7 @@ func main() {
 	routerNetworkUseCase := inputport.NewRouterNetworkInputPort(fileAdapter, networkOperation)
 	cli := adapterinput.NewRouterNetworkCLIAdapter(routerNetworkUseCase)
 
-	router, err := cli.AddNetwork(
-		"ca23800e-9b5a-11eb-a8b3-0242ac130003",
-		"20.0.0.0",
-		"Marketing",
-		8,
-	)
-	if err != nil {
+	if _, err := cli.HandleAddNetwork(os.Stdin, os.Stdout); err != nil {
 		log.Fatal(err)
 	}
-
-	fmt.Printf("router: %v\n", router)
 }

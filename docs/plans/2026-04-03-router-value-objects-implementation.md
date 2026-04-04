@@ -54,7 +54,7 @@ Expected: FAIL only where application and adapters still use raw strings.
 - Modify: `davivieira/internal/application/ports/input/router_view_input_port.go`
 - Modify: `davivieira/internal/framework/adapters/input/router_view_cli_adapter.go`
 - Modify: `davivieira/internal/framework/adapters/output/router_view_file_adapter.go`
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 - Modify: `docs/chapter-01.md`
 
 **Step 1: Propagate value objects**
@@ -70,5 +70,5 @@ Explain that the domain now models router identity and type as value objects.
 Run: `go test ./...`
 Expected: PASS
 
-Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/app`
+Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/routercli`
 Expected: successful output showing filtered routers

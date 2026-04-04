@@ -173,8 +173,8 @@ Reuses:
 - `internal/application/ports/output/router_network_output_port.go`
 - `internal/framework/adapters/input/stdin/router_network_cli_adapter.go`
 - `internal/framework/adapters/output/file/router_network_file_adapter.go`
-- `cmd/routerview/main.go`
-- `cmd/networkview/main.go`
+- `cmd/routercli/main.go`
+- `cmd/networkcli/main.go`
 
 保留既有檔案：
 
@@ -308,8 +308,8 @@ CLI adapter 的責任只到：
 
 這一輪不沿用單一 `main.go`，而是拆成兩個 command：
 
-- `cmd/routerview/main.go`
-- `cmd/networkview/main.go`
+- `cmd/routercli/main.go`
+- `cmd/networkcli/main.go`
 
 原因：
 
@@ -319,8 +319,8 @@ CLI adapter 的責任只到：
 
 其中：
 
-- `cmd/networkview/main.go` 是 Chapter 03 的主入口
-- `cmd/routerview/main.go` 保留既有 `RouterView` 範例作為基線
+- `cmd/networkcli/main.go` 是 Chapter 03 的主入口
+- `cmd/routercli/main.go` 保留既有 `RouterView` 範例作為基線
 
 ## Error Contract
 
@@ -378,7 +378,7 @@ CLI adapter 的責任只到：
 ## Data Flow Diagram
 
 ```text
-cmd/networkview
+cmd/networkcli
   -> RouterNetworkCLIAdapter
   -> RouterNetworkInputPort
   -> RouterNetworkOutputPort.FetchRouterByID

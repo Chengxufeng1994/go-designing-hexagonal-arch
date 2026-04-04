@@ -173,7 +173,7 @@ Chapter 03 的另一個重點，是把 wiring 放回應該放的位置，也就�
 
 目前 Go 專案的組裝在：
 
-- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/app/main.go)
+- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go)
 
 目前 wiring 流程是：
 
@@ -229,7 +229,7 @@ Chapter 03 的另一個重點，是把 wiring 放回應該放的位置，也就�
 
 | Java class | 目前 Go 對應 | 狀態 | 備註 |
 | --- | --- | --- | --- |
-| `App` | [networkview/main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkview/main.go) | 已有 | Go 版用獨立 command 展示 router network 主流程 |
+| `App` | [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go) | 已有 | Go 版目前以 `networkcli` 展示 router network 主流程 |
 | `RouterViewUseCase` | [router_view_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_view_use_case.go) | 已有 | 主責任一致 |
 | `RouterNetworkUseCase` | [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_network_use_case.go) | 已有 | add-network 行為邊界已建立 |
 | `RouterViewInputPort` | [router_view_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/input/router_view_input_port.go) | 已有 | 主責任一致 |
@@ -275,8 +275,8 @@ Go 版目前的落地方式是：
 - `RouterNetworkOutputPort` 提供 `FetchRouterByID` 與 `SaveRouter`
 - `RouterNetworkCLIAdapter` 負責把 raw string 轉成 `RouterID`、`IP`、`Network`
 - `RouterNetworkFileAdapter` 在 Chapter 03 保留 `file` 命名，但實作上採 in-memory sample store，不急著做真實 file write
-- [networkview/main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkview/main.go) 作為 Chapter 03 主入口
-- [routerview/main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/routerview/main.go) 保留 `RouterView` 基線
+- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go) 作為 Chapter 03 主入口
+- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/routercli/main.go) 保留 `RouterView` 基線
 
 這樣做的好處是：
 
@@ -300,8 +300,8 @@ Go 版目前的落地方式是：
 4. `RouterNetworkCLIAdapter` 保持四參數方法
    這是 Go 版為了 minimal diff 採用的簡化，沒有再包一層 request struct。
 
-5. Go 版用兩個 command 拆開 demo
-   Java `App.java` 只有單一入口，Go 版則用 `cmd/networkview` 與 `cmd/routerview` 避免把兩個獨立 sample world 混成同一個示範。
+5. Go 版目前用 `cmd/networkcli` 展示 `RouterNetwork`，`cmd/routercli` 保留 `RouterView`
+   這讓 `RouterNetwork` 與 `RouterView` 仍然是兩條清楚分離的示範線。
 
 6. `RouterNetworkFileAdapter` 與 `RouterViewFileAdapter` 不共享 state
    這是刻意接受的教學取捨，兩者只共用 sample builder，不共用執行期資料。
@@ -320,7 +320,7 @@ Go 版目前的落地方式是：
 - `RouterNetworkFileAdapter` 已建立
 - stdin adapter 已能呼叫 use case
 - file-style output adapter 已能提供 routers
-- `cmd/routerview` 與 `cmd/networkview` 已完成 Chapter 03 的雙入口 wiring
+- `cmd/networkcli` 與 `cmd/routercli` 已完成目前專案的對外入口 wiring
 - application 到 domain 的依賴方向已清楚
 - `RouterView` 與 `RouterNetwork` 兩條 Chapter 03 主線都已存在於 Go 專案中
 - `RouterNetworkCLIAdapter` 已補輸入驗證測試

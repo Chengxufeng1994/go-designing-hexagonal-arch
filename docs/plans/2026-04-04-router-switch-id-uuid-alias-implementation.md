@@ -20,7 +20,7 @@
 - Modify: `davivieira/internal/framework/adapters/input/stdin/router_view_cli_adapter_test.go`
 - Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter.go`
 - Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter_test.go`
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 
 **Step 1: Replace ad-hoc IDs**
 
@@ -58,5 +58,5 @@ Expected: PASS
 
 **Step 1: Run app**
 
-Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/app`
+Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/routercli`
 Expected: app prints UUID router IDs and current router types.

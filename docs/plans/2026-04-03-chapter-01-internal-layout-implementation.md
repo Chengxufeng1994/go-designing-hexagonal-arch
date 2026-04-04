@@ -4,7 +4,7 @@
 
 **Goal:** Restructure the chapter 01 Go example so it follows the book's `application`, `domain`, and `framework` terminology while keeping those packages under `internal/`.
 
-**Architecture:** The refactor keeps the chapter 01 concepts visible in the codebase and uses `internal/domain`, `internal/application`, and `internal/framework` to avoid leaking implementation packages outside the module. The runnable example remains a minimal router use case with an in-memory repository and a small composition root in `cmd/app`.
+**Architecture:** The refactor keeps the chapter 01 concepts visible in the codebase and uses `internal/domain`, `internal/application`, and `internal/framework` to avoid leaking implementation packages outside the module. The runnable example remains a minimal router use case with an in-memory repository and a small composition root in `cmd/routercli`.
 
 **Tech Stack:** Go 1.26, standard library testing, in-memory repository
 
@@ -66,7 +66,7 @@ Expected: PASS for the new chapter 01 packages.
 ### Task 4: Update the executable entrypoint
 
 **Files:**
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 
 **Step 1: Rewire main**
 
@@ -74,7 +74,7 @@ Compose the new `internal/framework` repository with the `internal/application` 
 
 **Step 2: Run the example**
 
-Run: `go run ./cmd/app`
+Run: `go run ./cmd/routercli`
 Expected: successful output for a sample router.
 
 ### Task 5: Remove the old experimental structure
@@ -98,5 +98,5 @@ Delete the old customer-based structure and the temporary root-level tests creat
 Run: `go test ./...`
 Expected: PASS
 
-Run: `go run ./cmd/app`
+Run: `go run ./cmd/routercli`
 Expected: successful sample output

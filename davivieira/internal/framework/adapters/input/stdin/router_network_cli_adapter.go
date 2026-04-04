@@ -1,41 +1,85 @@
 package stdin
 
 import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"io"
+	"strconv"
+
 	"davivieira/internal/application/usecases"
 	"davivieira/internal/domain/entity"
-	"davivieira/internal/domain/valueobject"
+	inputadapter "davivieira/internal/framework/adapters/input"
+	"davivieira/internal/framework/adapters/output/file/mappers"
 )
 
 type RouterNetworkCLIAdapter struct {
-	routerNetworkUseCase usecases.RouterNetworkUseCase
+	inputadapter.BaseRouterNetworkAdapter
 }
 
 func NewRouterNetworkCLIAdapter(
 	routerNetworkUseCase usecases.RouterNetworkUseCase,
 ) RouterNetworkCLIAdapter {
-	return RouterNetworkCLIAdapter{routerNetworkUseCase: routerNetworkUseCase}
+	return RouterNetworkCLIAdapter{
+		BaseRouterNetworkAdapter: inputadapter.NewBaseRouterNetworkAdapter(routerNetworkUseCase),
+	}
 }
 
-func (a RouterNetworkCLIAdapter) AddNetwork(
-	routerID string,
-	address string,
-	name string,
-	cidr int,
+func (a RouterNetworkCLIAdapter) HandleAddNetwork(
+	reader io.Reader,
+	writer io.Writer,
 ) (entity.Router, error) {
-	routerIDValueObject, err := valueobject.NewRouterID(routerID)
+	scanner := bufio.NewScanner(reader)
+
+	routerID, err := promptLine(scanner, writer, "Please inform the Router ID:")
 	if err != nil {
 		return entity.Router{}, err
 	}
 
-	ipValueObject, err := valueobject.NewIP(address)
+	address, err := promptLine(scanner, writer, "Please inform the IP address:")
 	if err != nil {
 		return entity.Router{}, err
 	}
 
-	networkValueObject, err := valueobject.NewNetwork(ipValueObject, name, cidr)
+	name, err := promptLine(scanner, writer, "Please inform the Network Name:")
 	if err != nil {
 		return entity.Router{}, err
 	}
 
-	return a.routerNetworkUseCase.AddNetworkToRouter(routerIDValueObject, networkValueObject)
+	cidrText, err := promptLine(scanner, writer, "Please inform the CIDR:")
+	if err != nil {
+		return entity.Router{}, err
+	}
+
+	cidr, err := strconv.Atoi(cidrText)
+	if err != nil {
+		return entity.Router{}, fmt.Errorf("invalid cidr: %w", err)
+	}
+
+	router, err := a.BaseRouterNetworkAdapter.AddNetworkToRouter(routerID, address, name, cidr)
+	if err != nil {
+		return entity.Router{}, err
+	}
+
+	if err := json.NewEncoder(writer).Encode(mappers.RouterJSONFileMapper{}.ToJSON(router)); err != nil {
+		return entity.Router{}, err
+	}
+
+	return router, nil
+}
+
+func promptLine(scanner *bufio.Scanner, writer io.Writer, prompt string) (string, error) {
+	if _, err := fmt.Fprintln(writer, prompt); err != nil {
+		return "", err
+	}
+
+	if !scanner.Scan() {
+		if err := scanner.Err(); err != nil {
+			return "", err
+		}
+
+		return "", io.EOF
+	}
+
+	return scanner.Text(), nil
 }

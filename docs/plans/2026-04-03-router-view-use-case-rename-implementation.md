@@ -51,7 +51,7 @@ Expected: PASS for use-case tests.
 
 **Files:**
 - Modify: `davivieira/internal/framework/adapters/input/cli.go`
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 
 **Step 1: Update adapter dependency names**
 
@@ -66,5 +66,5 @@ Construct the renamed use case in the executable entrypoint.
 Run: `go test ./...`
 Expected: PASS
 
-Run: `go run ./cmd/app`
+Run: `go run ./cmd/routercli`
 Expected: successful sample output

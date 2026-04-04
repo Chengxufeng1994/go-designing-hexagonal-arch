@@ -80,7 +80,7 @@ Chapter 01 介紹六角架構最核心的承諾：business logic 不應該依賴
 - `internal/application/ports/output` 放 `RouterViewOutputPort` interface
 - `internal/framework/adapters/input/stdin` 放 stdin-oriented CLI adapter
 - `internal/framework/adapters/output/file` 放提供 router data 的 file-style adapter
-- `cmd/app` 負責在邊界處組裝整個 application
+- `cmd/routercli` 負責在邊界處組裝這個最小 chapter 01 範例
 
 依賴方向仍然是向內：
 
@@ -96,7 +96,7 @@ go-designning-hexagonal-arch/
 ├── docs/chapter-01.md
 ├── docs/chapter-02.md
 └── davivieira
-    ├── cmd/app
+    ├── cmd/routercli
     └── internal
         ├── application
         │   ├── ports
@@ -146,7 +146,7 @@ Chapter 01 的任務，是先把整個系統未來的邊界畫清楚。在這個
 - domain 擁有 router concepts 與 selection rules
 - application layer 定義 use-case boundary 與 port contracts
 - framework layer 提供 stdin 與 file adapters
-- `cmd/app` 負責最外層組裝
+- `cmd/routercli` 負責最外層組裝
 
 這份實作刻意很小，但已經足夠展示六角架構最重要的原則：infrastructure 應該支援 application，而不是反過來。
 
@@ -173,14 +173,14 @@ Chapter 01 的任務，是先把整個系統未來的邊界畫清楚。在這個
 
 ```bash
 cd davivieira
-go run ./cmd/app
+go run ./cmd/routercli
 ```
 
 如果本地 sandbox 阻擋了 Go 預設 build cache，可以改用：
 
 ```bash
 cd davivieira
-GOCACHE=$(pwd)/.gocache go run ./cmd/app
+GOCACHE=$(pwd)/.gocache go run ./cmd/routercli
 ```
 
 ## 測試

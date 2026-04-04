@@ -64,7 +64,7 @@ Expected: FAIL only where application and adapters still reference old package p
 - Modify: `davivieira/internal/application/ports/input/router_view_input_port.go`
 - Modify: `davivieira/internal/framework/adapters/input/stdin/router_view_cli_adapter.go`
 - Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter.go`
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 - Modify: `docs/chapter-01.md`
 
 **Step 1: Update imports and type references**
@@ -80,5 +80,5 @@ Describe the chapter 02 phase 1 folder structure and how the old domain logic wa
 Run: `go test ./...`
 Expected: PASS
 
-Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/app`
+Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/routercli`
 Expected: successful output showing filtered routers

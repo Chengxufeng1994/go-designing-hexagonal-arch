@@ -1,7 +1,10 @@
 package stdin_test
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"davivieira/internal/domain/entity"
@@ -28,45 +31,41 @@ func (s *stubRouterNetworkUseCase) AddNetworkToRouter(
 func TestRouterNetworkCLIAdapter(t *testing.T) {
 	tests := []struct {
 		name         string
-		routerID     string
-		address      string
-		networkName  string
-		cidr         int
+		input        string
 		wantErr      error
+		wantErrText  string
 		wantRouterID string
 		wantAddress  string
 		wantCIDR     int
+		wantOutput   bool
 	}{
 		{
 			name:         "delegates parsed values to use case",
-			routerID:     "11111111-1111-1111-1111-111111111111",
-			address:      "10.0.1.0",
-			networkName:  "branch",
-			cidr:         24,
+			input:        "11111111-1111-1111-1111-111111111111\n10.0.1.0\nbranch\n24\n",
 			wantRouterID: "11111111-1111-1111-1111-111111111111",
 			wantAddress:  "10.0.1.0",
 			wantCIDR:     24,
+			wantOutput:   true,
 		},
 		{
-			name:     "returns invalid router id",
-			routerID: "bad-router-id",
-			address:  "10.0.1.0",
-			cidr:     24,
-			wantErr:  valueobject.ErrInvalidRouterID,
+			name:    "returns invalid router id",
+			input:   "bad-router-id\n10.0.1.0\nbranch\n24\n",
+			wantErr: valueobject.ErrInvalidRouterID,
 		},
 		{
-			name:     "returns invalid ip",
-			routerID: "11111111-1111-1111-1111-111111111111",
-			address:  "",
-			cidr:     24,
-			wantErr:  valueobject.ErrInvalidIP,
+			name:    "returns invalid ip",
+			input:   "11111111-1111-1111-1111-111111111111\n\nbranch\n24\n",
+			wantErr: valueobject.ErrInvalidIP,
 		},
 		{
-			name:     "returns invalid cidr",
-			routerID: "11111111-1111-1111-1111-111111111111",
-			address:  "10.0.1.0",
-			cidr:     33,
-			wantErr:  valueobject.ErrInvalidCIDR,
+			name:    "returns invalid cidr",
+			input:   "11111111-1111-1111-1111-111111111111\n10.0.1.0\nbranch\n33\n",
+			wantErr: valueobject.ErrInvalidCIDR,
+		},
+		{
+			name:        "returns invalid cidr text",
+			input:       "11111111-1111-1111-1111-111111111111\n10.0.1.0\nbranch\nbad\n",
+			wantErrText: "invalid cidr:",
 		},
 	}
 
@@ -74,8 +73,17 @@ func TestRouterNetworkCLIAdapter(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			useCase := &stubRouterNetworkUseCase{}
 			cli := adapterinput.NewRouterNetworkCLIAdapter(useCase)
+			input := bytes.NewBufferString(tt.input)
+			output := &bytes.Buffer{}
 
-			_, err := cli.AddNetwork(tt.routerID, tt.address, tt.networkName, tt.cidr)
+			_, err := cli.HandleAddNetwork(input, output)
+			if tt.wantErrText != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantErrText) {
+					t.Fatalf("expected err containing %q, got %v", tt.wantErrText, err)
+				}
+				return
+			}
+
 			if !errors.Is(err, tt.wantErr) {
 				t.Fatalf("expected err %v, got %v", tt.wantErr, err)
 			}
@@ -95,6 +103,26 @@ func TestRouterNetworkCLIAdapter(t *testing.T) {
 			if useCase.capturedNetwork.Cidr != tt.wantCIDR {
 				t.Fatalf("expected cidr %d, got %d", tt.wantCIDR, useCase.capturedNetwork.Cidr)
 			}
+
+			if !tt.wantOutput {
+				return
+			}
+
+			var response struct {
+				RouterID string `json:"routerId"`
+			}
+			if err := json.Unmarshal(lastJSONLine(output.Bytes()), &response); err != nil {
+				t.Fatalf("Unmarshal() error = %v", err)
+			}
+
+			if response.RouterID == "" {
+				t.Fatalf("expected router json output")
+			}
 		})
 	}
+}
+
+func lastJSONLine(output []byte) []byte {
+	lines := bytes.Split(bytes.TrimSpace(output), []byte("\n"))
+	return lines[len(lines)-1]
 }

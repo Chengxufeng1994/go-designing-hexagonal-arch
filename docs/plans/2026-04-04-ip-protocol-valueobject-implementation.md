@@ -57,5 +57,5 @@ Expected: PASS
 
 **Step 2: Run the example app**
 
-Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/app`
+Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/routercli`
 Expected: current router listing remains unchanged.

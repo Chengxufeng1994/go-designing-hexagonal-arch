@@ -4,7 +4,7 @@
 
 **Goal:** Build a minimal Go adaptation of chapter 01 with a runnable hexagonal architecture example and matching chapter documentation.
 
-**Architecture:** The implementation keeps dependencies pointing inward. `internal/core` contains domain and use case logic, `internal/ports` defines interfaces, `internal/adapters/out/memory` provides an in-memory repository, and `cmd/app` wires everything together for a simple executable demonstration.
+**Architecture:** The implementation keeps dependencies pointing inward. `internal/core` contains domain and use case logic, `internal/ports` defines interfaces, `internal/adapters/out/memory` provides an in-memory repository, and `cmd/routercli` wires everything together for a simple executable demonstration.
 
 **Tech Stack:** Go 1.26, standard library testing, in-memory adapter
 
@@ -76,7 +76,7 @@ Expected: PASS for the adapter tests.
 ### Task 4: Add the executable composition layer
 
 **Files:**
-- Create: `davivieira/cmd/app/main.go`
+- Create: `davivieira/cmd/routercli/main.go`
 
 **Step 1: Write the minimal entrypoint**
 
@@ -84,7 +84,7 @@ Wire the in-memory adapter into the use case and print a simple success message 
 
 **Step 2: Run the program**
 
-Run: `go run ./cmd/app`
+Run: `go run ./cmd/routercli`
 Expected: a short output showing the registered customer.
 
 ### Task 5: Verify end-to-end
@@ -99,5 +99,5 @@ Expected: PASS
 
 **Step 2: Run the example**
 
-Run: `go run ./cmd/app`
+Run: `go run ./cmd/routercli`
 Expected: successful sample output

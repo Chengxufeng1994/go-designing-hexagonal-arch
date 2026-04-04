@@ -84,7 +84,7 @@ Expected: PASS for adapter tests.
 ### Task 4: Update entrypoint and remove superseded structure
 
 **Files:**
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 - Delete: `davivieira/internal/application/add_router.go`
 - Delete: `davivieira/internal/application/add_router_test.go`
 - Delete: `davivieira/internal/framework/router_repository.go`
@@ -103,5 +103,5 @@ Delete the pre-ports/usecases/adapters package files.
 Run: `go test ./...`
 Expected: PASS
 
-Run: `go run ./cmd/app`
+Run: `go run ./cmd/routercli`
 Expected: successful sample output

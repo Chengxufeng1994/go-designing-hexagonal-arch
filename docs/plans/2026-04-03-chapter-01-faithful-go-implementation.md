@@ -72,7 +72,7 @@ Expected: PASS
 ### Task 4: Update the executable and docs
 
 **Files:**
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 - Modify: `docs/chapter-01.md`
 - Delete: `davivieira/internal/application/usecases/add_router_test.go`
 - Delete: `davivieira/internal/framework/adapters/output/router_repository_test.go`
@@ -90,5 +90,5 @@ Explain the file adapter and router view flow instead of router creation.
 Run: `go test ./...`
 Expected: PASS
 
-Run: `go run ./cmd/app`
+Run: `go run ./cmd/routercli`
 Expected: successful output showing filtered routers

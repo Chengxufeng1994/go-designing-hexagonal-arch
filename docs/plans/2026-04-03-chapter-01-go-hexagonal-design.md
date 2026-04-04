@@ -21,7 +21,7 @@ It will not include HTTP transport, database integration, or external framework 
 
 The code will use a compromise between strict layered separation and pragmatic Go packaging:
 
-- `cmd/app` will compose the application
+- `cmd/routercli` will compose the application
 - `internal/core` will contain the domain model and use case implementation
 - `internal/ports` will define inbound and outbound ports
 - `internal/adapters/out/memory` will provide an in-memory repository implementation

@@ -1,61 +1,139 @@
 package file
 
 import (
+	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sync"
 
 	outputport "davivieira/internal/application/ports/output"
 	"davivieira/internal/domain/entity"
 	"davivieira/internal/domain/valueobject"
+	jsondto "davivieira/internal/framework/adapters/output/file/json"
+	"davivieira/internal/framework/adapters/output/file/mappers"
 )
 
 var ErrRouterNotFound = errors.New("router not found")
+
 var _ outputport.RouterNetworkOutputPort = (*RouterNetworkFileAdapter)(nil)
 
+var (
+	routerNetworkFileAdapterInstance *RouterNetworkFileAdapter
+	routerNetworkFileAdapterOnce     sync.Once
+)
+
 type RouterNetworkFileAdapter struct {
-	routers map[string]entity.Router
+	filePath string
 }
 
 func NewRouterNetworkFileAdapter() *RouterNetworkFileAdapter {
-	routers := make(map[string]entity.Router)
-	for _, router := range newRouterNetworkSamples() {
-		routers[router.RouterID.String()] = router
-	}
+	routerNetworkFileAdapterOnce.Do(func() {
+		routerNetworkFileAdapterInstance = newRouterNetworkFileAdapter(inventoryPath())
+	})
 
-	return &RouterNetworkFileAdapter{routers: routers}
+	return routerNetworkFileAdapterInstance
+}
+
+func newRouterNetworkFileAdapter(path string) *RouterNetworkFileAdapter {
+	return &RouterNetworkFileAdapter{filePath: path}
 }
 
 func (a *RouterNetworkFileAdapter) FetchRouterByID(
 	routerID valueobject.RouterID,
 ) (entity.Router, error) {
-	router, ok := a.routers[routerID.String()]
-	if !ok {
-		return entity.Router{}, ErrRouterNotFound
+	routers, err := a.loadRouters()
+	if err != nil {
+		return entity.Router{}, err
 	}
 
-	return router, nil
+	return findRouterByID(routers, routerID)
 }
 
 func (a *RouterNetworkFileAdapter) PersistRouter(router entity.Router) error {
-	a.routers[router.RouterID.String()] = router
-	return nil
+	routerJSONs, err := a.loadRouterJSONs()
+	if err != nil {
+		return err
+	}
+
+	return a.writeRouterJSONs(upsertRouterJSON(routerJSONs, router))
 }
 
-func newRouterNetworkSamples() []entity.Router {
-	routerID01, _ := valueobject.NewRouterID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
-	edgeType, _ := valueobject.NewRouterType("EDGE")
-	switchType, _ := valueobject.NewSwitchType("layer 3")
-	switchID, _ := valueobject.NewSwitchID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
-	switchAddress, _ := valueobject.NewIP("9.0.0.9")
-	networkAddress, _ := valueobject.NewIP("10.0.0.0")
-	network, _ := valueobject.NewNetwork(networkAddress, "HR", 8)
+func (a *RouterNetworkFileAdapter) loadRouters() ([]entity.Router, error) {
+	routerJSONs, err := a.loadRouterJSONs()
+	if err != nil {
+		return nil, err
+	}
 
-	router01 := entity.NewRouter(edgeType, routerID01)
-	router01.NetworkSwitch = entity.NewSwitch(
-		switchType,
-		switchID,
-		[]valueobject.Network{network},
-		switchAddress,
+	routers := make([]entity.Router, 0, len(routerJSONs))
+	mapper := mappers.RouterJSONFileMapper{}
+	for _, routerJSON := range routerJSONs {
+		router, err := mapper.ToDomain(routerJSON)
+		if err != nil {
+			return nil, err
+		}
+
+		routers = append(routers, router)
+	}
+
+	return routers, nil
+}
+
+func (a *RouterNetworkFileAdapter) loadRouterJSONs() ([]jsondto.Router, error) {
+	content, err := os.ReadFile(a.filePath)
+	if err != nil {
+		return nil, err
+	}
+
+	var routers []jsondto.Router
+	if err := json.Unmarshal(content, &routers); err != nil {
+		return nil, err
+	}
+
+	return routers, nil
+}
+
+func (a *RouterNetworkFileAdapter) writeRouterJSONs(routerJSONs []jsondto.Router) error {
+	content, err := json.MarshalIndent(routerJSONs, "", "  ")
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(a.filePath, append(content, '\n'), 0o600)
+}
+
+func findRouterByID(
+	routers []entity.Router,
+	routerID valueobject.RouterID,
+) (entity.Router, error) {
+	for _, router := range routers {
+		if router.RouterID.String() == routerID.String() {
+			return router, nil
+		}
+	}
+
+	return entity.Router{}, ErrRouterNotFound
+}
+
+func upsertRouterJSON(routerJSONs []jsondto.Router, router entity.Router) []jsondto.Router {
+	routerJSON := mappers.RouterJSONFileMapper{}.ToJSON(router)
+	for index, existing := range routerJSONs {
+		if existing.RouterID == router.RouterID.String() {
+			routerJSONs[index] = routerJSON
+			return routerJSONs
+		}
+	}
+
+	return append(routerJSONs, routerJSON)
+}
+
+func inventoryPath() string {
+	_, filename, _, _ := runtime.Caller(0)
+	return filepath.Join(
+		filepath.Dir(filename),
+		"..", "..", "..", "..", "..",
+		"data",
+		"inventory.json",
 	)
-
-	return []entity.Router{router01}
 }

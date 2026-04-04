@@ -102,7 +102,7 @@ func TestRouterNetworkInputPort(t *testing.T) {
 			network:       newNetwork,
 			wantErr:       saveErr,
 			wantSaveCalls: 1,
-			wantNetworks:  0,
+			wantNetworks:  2,
 		},
 	}
 
@@ -140,6 +140,10 @@ func TestRouterNetworkInputPort(t *testing.T) {
 					tt.wantNetworks,
 					len(gotRouter.RetrieveNetworks()),
 				)
+			}
+
+			if tt.wantSaveCalls > 0 && tt.outputPort.savedRouter.RouterID.String() != gotRouter.RouterID.String() {
+				t.Fatalf("expected persisted router to match returned router")
 			}
 		})
 	}

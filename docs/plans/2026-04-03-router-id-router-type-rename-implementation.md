@@ -54,7 +54,7 @@ Expected: PASS for domain and use-case tests.
 **Files:**
 - Modify: `davivieira/internal/framework/adapters/input/cli.go`
 - Modify: `davivieira/internal/framework/adapters/output/router_repository.go`
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 
 **Step 1: Update adapters**
 
@@ -69,5 +69,5 @@ Rename the printed and retrieved field usages to match the new names.
 Run: `go test ./...`
 Expected: PASS
 
-Run: `go run ./cmd/app`
+Run: `go run ./cmd/routercli`
 Expected: successful sample output

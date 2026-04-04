@@ -22,7 +22,7 @@
 - Modify: `davivieira/internal/domain/valueobject/switch_type_test.go`
 - Modify: `davivieira/internal/application/usecases/router_view_input_port_test.go`
 - Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter_test.go`
-- Modify: `davivieira/cmd/app/main.go`
+- Modify: `davivieira/cmd/routercli/main.go`
 
 **Step 1: Write the failing changes**
 
@@ -69,5 +69,5 @@ Expected: PASS
 
 **Step 2: Run the example app**
 
-Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/app`
+Run: `GOCACHE=$(pwd)/.gocache go run ./cmd/routercli`
 Expected: app still prints simple router values by using `Value()`.
