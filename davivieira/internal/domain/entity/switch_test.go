@@ -9,8 +9,8 @@ import (
 
 func TestSwitch(t *testing.T) {
 	tests := []struct {
-		name              string
-		assert            func(t *testing.T)
+		name   string
+		assert func(t *testing.T)
 	}{
 		{
 			name: "copies networks and exposes getters",
@@ -51,7 +51,12 @@ func TestSwitch(t *testing.T) {
 				networkAddress, _ := valueobject.NewIP("10.0.0.0")
 				network, _ := valueobject.NewNetwork(networkAddress, "backbone", 24)
 
-				sw := entity.NewSwitch(switchType, switchID, []valueobject.Network{network}, address)
+				sw := entity.NewSwitch(
+					switchType,
+					switchID,
+					[]valueobject.Network{network},
+					address,
+				)
 
 				retrieved := sw.GetNetworks()
 				retrieved = append(retrieved, network)
@@ -74,7 +79,12 @@ func TestSwitch(t *testing.T) {
 				routerType, _ := valueobject.NewRouterType("EDGE")
 				routerID, _ := valueobject.NewRouterID("11111111-1111-1111-1111-111111111111")
 				router := entity.NewRouter(routerType, routerID)
-				router.NetworkSwitch = entity.NewSwitch(switchType, switchID, []valueobject.Network{existingNetwork}, address)
+				router.NetworkSwitch = entity.NewSwitch(
+					switchType,
+					switchID,
+					[]valueobject.Network{existingNetwork},
+					address,
+				)
 
 				sw := entity.NewSwitch(switchType, switchID, []valueobject.Network{}, address)
 

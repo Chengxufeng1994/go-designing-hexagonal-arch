@@ -88,7 +88,11 @@ func TestNetworkOperationCreateNewNetwork(t *testing.T) {
 			}
 
 			if len(gotRouter.RetrieveNetworks()) != tt.wantNetworkSize {
-				t.Fatalf("expected %d networks, got %d", tt.wantNetworkSize, len(gotRouter.RetrieveNetworks()))
+				t.Fatalf(
+					"expected %d networks, got %d",
+					tt.wantNetworkSize,
+					len(gotRouter.RetrieveNetworks()),
+				)
 			}
 		})
 	}

@@ -42,7 +42,11 @@ func TestRouterViewFileAdapter(t *testing.T) {
 			}
 
 			if routers[1].RouterType.Value() != tt.wantSecondType {
-				t.Fatalf("expected second RouterType %s, got %q", tt.wantSecondType, routers[1].RouterType.Value())
+				t.Fatalf(
+					"expected second RouterType %s, got %q",
+					tt.wantSecondType,
+					routers[1].RouterType.Value(),
+				)
 			}
 		})
 	}

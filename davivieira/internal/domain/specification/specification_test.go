@@ -79,7 +79,11 @@ func TestSpecifications(t *testing.T) {
 			name: "network availability specification",
 			run: func(t *testing.T) {
 				spec := specification.NewNetworkAvailabilitySpecification(address2, "branch", 24)
-				duplicateSpec := specification.NewNetworkAvailabilitySpecification(address1, "backbone", 24)
+				duplicateSpec := specification.NewNetworkAvailabilitySpecification(
+					address1,
+					"backbone",
+					24,
+				)
 
 				if !spec.IsSatisfiedBy(routerWithOneNetwork) {
 					t.Fatalf("expected new network to be available")

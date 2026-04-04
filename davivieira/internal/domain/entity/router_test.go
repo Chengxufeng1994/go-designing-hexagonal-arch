@@ -10,11 +10,11 @@ import (
 
 func TestRouterString(t *testing.T) {
 	tests := []struct {
-		name               string
-		routerTypeValue    string
-		routerIDValue      string
-		wantTypeFragment   string
-		wantIDFragment     string
+		name             string
+		routerTypeValue  string
+		routerIDValue    string
+		wantTypeFragment string
+		wantIDFragment   string
 	}{
 		{
 			name:             "includes key fields",

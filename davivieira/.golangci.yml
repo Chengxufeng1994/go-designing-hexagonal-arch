@@ -1,0 +1,61 @@
+version: "2"
+
+run:
+  timeout: 5m
+  # Includes test files in analysis
+  tests: true
+  # Concurrency for faster execution; defaults to number of CPUs
+  concurrency: 8
+
+linters:
+  # Disable all by default and enable only what you need to avoid noise
+  disable-all: true
+  enable:
+    - asasalint     # checks for pass []any as any in variadic func(...any)
+    - asciicheck    # checks that your code does not contain non-ASCII identifiers
+    - bidichk       # checks for dangerous unicode character sequences
+    - bodyclose     # checks whether HTTP response body is closed successfully
+    - canonicalheader # checks whether net/http.Header uses canonical header
+    - copyloopvar   # detects places where loop variables are copied (Go 1.22+)
+    - errcheck      # Checks for unchecked errors (high signal)
+    - govet         # Standard Go tool for correctness
+    - ineffassign   # Detects unused assignments
+    - staticcheck   # Robust suite for bugs and performance (industry standard)
+    - unused        # Finds unused constants, variables, functions, and types
+    - gosec         # Scans for security vulnerabilities
+    - cyclop        # Measures function complexity (recommend < 15)
+    - unparam       # Finds unused function parameters
+    - misspell      # Finds commonly misspelled English words
+
+  settings:
+    cyclop:
+      max-complexity: 30
+
+formatters:
+  enable:
+    - gci
+    - gofumpt
+    - golines
+
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - prefix(davivieira)
+    gofumpt:
+      module-path: davivieira
+    golines:
+      max-len: 100
+
+issues:
+  # Show all issues instead of capping per linter (better for CI)
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  # Standard exclusions for generated code
+  exclude-rules:
+    - path: _test\.go
+
+      linters:
+        - gosec
+        - dupl

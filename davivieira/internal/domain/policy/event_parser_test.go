@@ -80,7 +80,11 @@ func TestEventParsers(t *testing.T) {
 			}
 
 			if got.Protocol != tt.wantProtocol {
-				t.Fatalf("expected protocol %q, got %q", tt.wantProtocol.Value(), got.Protocol.Value())
+				t.Fatalf(
+					"expected protocol %q, got %q",
+					tt.wantProtocol.Value(),
+					got.Protocol.Value(),
+				)
 			}
 
 			if got.Activity.SrcHost() != tt.wantSrcHost {

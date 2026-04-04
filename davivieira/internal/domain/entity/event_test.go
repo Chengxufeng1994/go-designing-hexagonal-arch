@@ -17,30 +17,30 @@ func TestEvent(t *testing.T) {
 	activity2 := valueobject.NewActivity("router-02", "switch-02")
 
 	tests := []struct {
-		name         string
-		event        entity.Event
-		other        entity.Event
-		wantCompare  int
-		wantEqual    bool
+		name        string
+		event       entity.Event
+		other       entity.Event
+		wantCompare int
+		wantEqual   bool
 	}{
 		{
-			name: "equal events compare to zero",
-			event: entity.NewEvent(timestamp1, eventID1, valueobject.ProtocolIPV4, activity1),
-			other: entity.NewEvent(timestamp1, eventID1, valueobject.ProtocolIPV4, activity1),
+			name:        "equal events compare to zero",
+			event:       entity.NewEvent(timestamp1, eventID1, valueobject.ProtocolIPV4, activity1),
+			other:       entity.NewEvent(timestamp1, eventID1, valueobject.ProtocolIPV4, activity1),
 			wantCompare: 0,
 			wantEqual:   true,
 		},
 		{
-			name: "earlier event compares lower",
-			event: entity.NewEvent(timestamp1, eventID1, valueobject.ProtocolIPV4, activity1),
-			other: entity.NewEvent(timestamp2, eventID2, valueobject.ProtocolIPV6, activity2),
+			name:        "earlier event compares lower",
+			event:       entity.NewEvent(timestamp1, eventID1, valueobject.ProtocolIPV4, activity1),
+			other:       entity.NewEvent(timestamp2, eventID2, valueobject.ProtocolIPV6, activity2),
 			wantCompare: -1,
 			wantEqual:   false,
 		},
 		{
-			name: "later event compares higher",
-			event: entity.NewEvent(timestamp2, eventID2, valueobject.ProtocolIPV6, activity2),
-			other: entity.NewEvent(timestamp1, eventID1, valueobject.ProtocolIPV4, activity1),
+			name:        "later event compares higher",
+			event:       entity.NewEvent(timestamp2, eventID2, valueobject.ProtocolIPV6, activity2),
+			other:       entity.NewEvent(timestamp1, eventID1, valueobject.ProtocolIPV4, activity1),
 			wantCompare: 1,
 			wantEqual:   false,
 		},

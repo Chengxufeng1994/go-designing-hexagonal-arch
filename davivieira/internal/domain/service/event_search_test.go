@@ -14,12 +14,12 @@ import (
 
 func TestEventSearch(t *testing.T) {
 	tests := []struct {
-		name         string
-		eventsFile   string
-		policyType   string
-		wantLen      int
-		wantFirst    entity.Event
-		wantErr      error
+		name       string
+		eventsFile string
+		policyType string
+		wantLen    int
+		wantFirst  entity.Event
+		wantErr    error
 	}{
 		{
 			name:       "retrieves parsed regex events from testdata",

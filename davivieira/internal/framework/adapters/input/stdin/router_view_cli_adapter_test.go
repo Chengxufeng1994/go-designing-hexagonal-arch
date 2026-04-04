@@ -22,9 +22,9 @@ func (s *stubRouterViewUseCase) GetRouters(
 
 func TestRouterViewCLIAdapter(t *testing.T) {
 	tests := []struct {
-		name         string
-		inputType    string
-		wantLen      int
+		name      string
+		inputType string
+		wantLen   int
 	}{
 		{
 			name:      "execute delegates to input port",

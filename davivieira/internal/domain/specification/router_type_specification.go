@@ -19,5 +19,6 @@ func NewRouterTypeSpecification() RouterTypeSpecification {
 
 func (s RouterTypeSpecification) IsSatisfiedBy(router entity.Router) bool {
 	routerType := router.GetRouterType()
-	return routerType.Equal(valueobject.RouterTypeEdge) || routerType.Equal(valueobject.RouterTypeCore)
+	return routerType.Equal(valueobject.RouterTypeEdge) ||
+		routerType.Equal(valueobject.RouterTypeCore)
 }

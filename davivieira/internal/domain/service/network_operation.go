@@ -27,7 +27,11 @@ func (NetworkOperation) CreateNewNetwork(
 	amountSpec := specification.NewNetworkAmountSpecification()
 
 	if !cidrSpec.IsSatisfiedBy(network.Cidr) {
-		return router, fmt.Errorf("%w: below %d", valueobject.ErrInvalidCIDR, specification.MinimumAllowedCIDR)
+		return router, fmt.Errorf(
+			"%w: below %d",
+			valueobject.ErrInvalidCIDR,
+			specification.MinimumAllowedCIDR,
+		)
 	}
 
 	if !availabilitySpec.IsSatisfiedBy(router) {

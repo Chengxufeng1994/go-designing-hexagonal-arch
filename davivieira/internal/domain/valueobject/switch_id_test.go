@@ -8,10 +8,10 @@ import (
 
 func TestNewSwitchID(t *testing.T) {
 	tests := []struct {
-		name      string
-		value     string
-		wantErr   error
-		wantUUID  string
+		name     string
+		value    string
+		wantErr  error
+		wantUUID string
 	}{
 		{
 			name:     "creates value object",
