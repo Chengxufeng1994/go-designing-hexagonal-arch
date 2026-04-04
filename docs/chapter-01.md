@@ -1,83 +1,100 @@
 # Chapter 01
 
-## Overview
+## 概述
 
-Chapter 01 introduces the central promise of hexagonal architecture: business logic should not depend on delivery mechanisms or persistence details. The book presents this through three major areas: `domain`, `application`, and `framework`.
+Chapter 01 介紹六角架構最核心的承諾：business logic 不應該依賴 delivery mechanism 或 persistence detail。書裡用三個主要區域來說明這件事：
 
-This Go version follows those chapter terms directly, but places them under `internal/` so the code also fits normal Go project boundaries.
+- `domain`
+- `application`
+- `framework`
 
-## Why Hexagonal Architecture?
+這個 Go 版本直接沿用章節中的術語，但將它們放在 `internal/` 底下，讓整體也符合一般 Go 專案的邊界習慣。
 
-Hexagonal architecture exists to stop business rules from being trapped inside frameworks, transport layers, or persistence code. When an application is built around HTTP handlers, ORM models, or infrastructure classes, the real behavior of the system becomes harder to test, reuse, and change.
+## 為什麼要 Hexagonal Architecture？
 
-In this chapter's example, the important behavior is simple: retrieve routers that match a given type. Even for a small use case like this, the architecture still matters. The domain should define what a router is, the application should define how routers are retrieved, and the framework should only provide ways to interact with the outside world.
+六角架構存在的目的，是避免 business rules 被框架、transport layer 或 persistence code 綁死。當一個系統的核心行為被 HTTP handler、ORM model 或 infrastructure class 包住時，真正的商業邏輯就會變得難測試、難重用，也難修改。
 
-That separation gives three practical benefits:
+在這一章的範例裡，重要行為其實很簡單：找出符合特定 router type 的 routers。即使 use case 很小，架構仍然重要：
 
-- business logic can be tested without stdin or file I/O
-- adapters can be replaced without changing the core logic
-- the codebase shows dependency direction clearly from outside to inside
+- domain 應該定義 router 是什麼
+- application 應該定義 router 如何被查詢
+- framework 只應該負責和外界互動
 
-## Technical Requirements
+這樣的分離帶來三個實際好處：
 
-For this Go version of chapter 01, the technical requirements are intentionally small:
+- business logic 可以不依賴 stdin 或 file I/O 來測試
+- adapter 可以被替換，而不用改核心邏輯
+- 程式碼能清楚表達依賴方向是從外往內
 
-- model `Router`, `RouterID`, and `RouterType` in the domain
-- expose a `RouterViewUseCase` boundary in the application layer
-- implement the input port so it retrieves routers through an output port
-- provide one input adapter using stdin-oriented interaction
-- provide one output adapter using file-style seeded data
-- allow filtering routers by router type
-- keep the dependency direction pointing inward at all times
+## 技術需求
 
-## Reviewing Software Architecture
+這個 Go 版 Chapter 01 的技術需求刻意保持很小：
 
-When reviewing whether this implementation is actually hexagonal, the key questions are structural rather than cosmetic:
+- 在 domain 中建模 `Router`、`RouterType` 與 router selection rule
+- 在 application layer 暴露 `RouterViewUseCase` 邊界
+- 實作 input port，透過 output port 取得 routers
+- 提供一個 stdin 形式的 input adapter
+- 提供一個 file-style seeded data 的 output adapter
+- 支援依照 router type 篩選 routers
+- 全程保持依賴方向向內
 
-- does the domain depend on framework code
-- does the use case depend on a concrete adapter
-- can adapters be replaced without rewriting domain logic
-- are dependencies pointing inward from adapters to application to domain
+## 回看軟體架構
 
-In the current codebase, the answer is yes for the intended architecture:
+當我們檢查這份實作是否真的符合 hexagonal architecture，重點不是命名，而是結構：
 
-- the domain defines router concepts and predicates
-- the application boundary is expressed as a use-case interface
-- the input port implementation depends on an output port abstraction
-- the stdin and file adapters stay at the framework edge
+- domain 是否依賴 framework code
+- use case 是否依賴 concrete adapter
+- adapter 是否可以被替換而不用改 domain logic
+- 依賴方向是否從 adapter -> application -> domain
 
-## Understanding Hexagonal Architecture
+在目前專案中，答案是符合預期的：
 
-The easiest way to understand the architecture is to follow one request through the system:
+- domain 定義 router concepts 與 selection rules
+- application boundary 以 use case interface 表達
+- input port implementation 依賴 output port abstraction
+- stdin 與 file adapter 都停留在 framework 邊界
 
-1. the stdin adapter receives a router type from the outside world
-2. it converts that router type into a domain predicate
-3. the use case receives that predicate as its boundary input
-4. the input port asks the output port for available routers
-5. the domain selects routers that satisfy the predicate
-6. the filtered routers are returned back through the adapter
+## 理解 Hexagonal Architecture
 
-This is the core chapter 01 lesson: the application core should not care whether the input came from stdin, HTTP, messaging, or tests, and it should not care whether routers came from a file, database, or API.
+理解這個架構最簡單的方法，就是沿著一個 request 流程走一次：
 
-## Architecture Mapping
+1. stdin adapter 從外界收到一個 router type
+2. 它把這個輸入轉成 domain predicate
+3. use case 接收這個 predicate 當作邊界輸入
+4. input port 透過 output port 取得可用 routers
+5. domain 負責篩出符合條件的 routers
+6. 結果再透過 adapter 回傳出去
 
-The book's core ideas map to this project as follows:
+這就是 chapter 01 最核心的訊息：application core 不應該在乎輸入是來自 stdin、HTTP、message queue 還是 test，也不應該在乎 routers 是來自 file、database 還是 API。
 
-- `internal/domain` contains the `Router` entity, a `RouterID` value object, a validated `RouterType`, and domain-specific validation errors
-- `internal/application/usecases` contains the `RouterViewUseCase` interface
-- `internal/application/ports/input` contains the `RouterViewInputPort` implementation
-- `internal/application/ports/output` contains the `RouterViewOutputPort` interface
-- `internal/framework/adapters/input/stdin` contains the stdin-oriented CLI adapter used by the executable
-- `internal/framework/adapters/output/file` contains the file-style adapter that provides routers
-- `cmd/app` composes the application at the edge
+## 架構對照
 
-The dependency direction still points inward. Input adapters depend on the use-case interface. Output adapters implement the output port. The input port implementation depends on the output port and domain logic. The domain depends on nothing else.
+這本書在 chapter 01 的核心概念，對應到目前專案如下：
 
-## Package Structure
+- `internal/domain/entity` 放 `Router` entity 與 router 相關 selection helpers
+- `internal/domain/valueobject` 放 `RouterType`
+- `internal/domain/service` 放跨 entity 的 domain behavior，例如 `RouterSearch`
+- `internal/domain/policy` 先保留給後續章節使用
+- `internal/application/usecases` 放 `RouterViewUseCase` interface
+- `internal/application/ports/input` 放 `RouterViewInputPort` implementation
+- `internal/application/ports/output` 放 `RouterViewOutputPort` interface
+- `internal/framework/adapters/input/stdin` 放 stdin-oriented CLI adapter
+- `internal/framework/adapters/output/file` 放提供 router data 的 file-style adapter
+- `cmd/app` 負責在邊界處組裝整個 application
+
+依賴方向仍然是向內：
+
+- input adapter 依賴 use case interface
+- output adapter 實作 output port
+- input port implementation 依賴 output port 與 domain logic
+- domain 不依賴其他外層
+
+## 專案結構
 
 ```text
 go-designning-hexagonal-arch/
 ├── docs/chapter-01.md
+├── docs/chapter-02.md
 └── davivieira
     ├── cmd/app
     └── internal
@@ -87,6 +104,10 @@ go-designning-hexagonal-arch/
         │   │   └── output
         │   └── usecases
         ├── domain
+        │   ├── entity
+        │   ├── policy
+        │   ├── service
+        │   └── valueobject
         └── framework
             └── adapters
                 ├── input
@@ -95,85 +116,76 @@ go-designning-hexagonal-arch/
                     └── file
 ```
 
-## Minimal Example
+## 最小範例
 
-The chapter example queries routers of a specific type through an application use case and fetches available routers through an output port. A file-style adapter provides the source data so the example stays focused on chapter 01 boundaries instead of external infrastructure.
+這一章的範例，是透過 application use case 查詢特定 type 的 routers，並透過 output port 取得可用 routers。output adapter 採用 file-style seeded data，讓範例可以專注在 chapter 01 的邊界，而不是外部基礎設施。
 
-This gives us one clear path to study:
+可以把它理解成這條清楚的執行路徑：
 
-1. `main` wires the CLI adapter, the `RouterViewInputPort`, and the file adapter together.
-2. the CLI adapter calls the `RouterViewUseCase` interface with a requested router type
-3. the `RouterViewInputPort` fetches routers through the output port and filters them in the domain using `RouterType`
-4. the file adapter returns the available routers
+1. `main` 將 CLI adapter、`RouterViewInputPort`、file adapter 組裝起來
+2. CLI adapter 透過 `RouterViewUseCase` interface 傳入想查詢的 router type
+3. `RouterViewInputPort` 透過 output port 取得 routers，再交給 domain 做篩選
+4. file adapter 回傳目前可用的 routers
 
-## Why This Shape Fits Go
+## 為什麼這樣的形狀適合 Go
 
-This layout avoids over-layering while still making the architecture visible:
+這個結構避免了過度分層，但仍清楚表達架構：
 
-- `internal/domain` keeps the business model isolated
-- `internal/application/usecases` exposes the application boundary
-- `internal/application/ports` makes inbound and outbound implementation points explicit
-- `internal/framework/adapters` makes external concerns replaceable
-- `internal/` keeps these chapter-specific implementation packages from becoming public API
+- `internal/domain` 分開 entity、value object、policy、service
+- `internal/application/usecases` 暴露 application boundary
+- `internal/application/ports` 明確表達 inbound / outbound implementation point
+- `internal/framework/adapters` 讓外部互動保持可替換
+- `internal/` 讓這些 chapter-specific implementation package 不會變成 public API
 
-For chapter 01, this is enough structure to follow the book closely without forcing Java-style packaging into Go.
+對 chapter 01 來說，這個結構已經足夠接近書本，又不需要硬搬 Java packaging 到 Go。
 
-## Summary
+## 總結
 
-Chapter 01 establishes the boundary lines for the rest of the system. In this Go version:
+Chapter 01 的任務，是先把整個系統未來的邊界畫清楚。在這個 Go 版本中：
 
-- the domain owns router concepts and router selection rules
-- the application layer defines the use-case boundary and port contracts
-- the framework layer provides stdin and file adapters
-- composition happens in `cmd/app`
+- domain 擁有 router concepts 與 selection rules
+- application layer 定義 use-case boundary 與 port contracts
+- framework layer 提供 stdin 與 file adapters
+- `cmd/app` 負責最外層組裝
 
-The implementation is intentionally small, but it already demonstrates the main hexagonal principle: infrastructure supports the application, not the other way around.
+這份實作刻意很小，但已經足夠展示六角架構最重要的原則：infrastructure 應該支援 application，而不是反過來。
 
-## Questions
+## 問題
 
-Use these questions when reviewing or discussing the chapter:
+讀完 chapter 01 後，可以用這些問題回顧：
 
-- Why is `RouterPredicate` in the domain instead of the framework layer?
-- Why does the stdin adapter translate input before calling the use case?
-- Why does the input port depend on an output port interface rather than a file adapter directly?
-- What would change if the output adapter were replaced by PostgreSQL?
-- Is `RouterType` business knowledge or infrastructure detail?
+1. 為什麼 router selection logic 應該放在 domain，而不是 framework layer？
+2. 為什麼 stdin adapter 要先轉換輸入，再呼叫 use case？
+3. 為什麼 input port 依賴 output port interface，而不是直接依賴 file adapter？
+4. 如果未來把 output adapter 換成 PostgreSQL，哪些地方應該不需要改？
+5. `RouterType` 是 business knowledge，還是 infrastructure detail？
 
-## Further Reading Answers
+## 延伸閱讀答案
 
-Some likely follow-up answers after chapter 01:
+一些 chapter 01 後常見的延伸回答如下：
 
-- If you add HTTP later, it should be another input adapter, not a rewrite of the use case.
-- If you add database persistence later, it should be another output adapter behind the same output port.
-- If the filtering rules become more complex, they should still stay in the domain, because they describe business selection logic.
-- If multiple delivery mechanisms need the same use case, the use-case interface should stay stable while adapters vary.
+- 如果之後加入 HTTP，它應該是一個新的 input adapter，而不是重寫 use case
+- 如果之後加入 database persistence，它應該是同一個 output port 後面的另一個 output adapter
+- 如果未來 filtering rule 變得更複雜，這些規則仍應留在 domain，因為它們描述的是 business selection logic
+- 如果多種 delivery mechanism 需要共用同一個 use case，那 use-case interface 應該保持穩定，而 adapter 則可以變化
 
-## Run
+## 執行
 
 ```bash
 cd davivieira
 go run ./cmd/app
 ```
 
-If the local sandbox blocks the default Go build cache, run:
+如果本地 sandbox 阻擋了 Go 預設 build cache，可以改用：
 
 ```bash
 cd davivieira
 GOCACHE=$(pwd)/.gocache go run ./cmd/app
 ```
 
-## Test
+## 測試
 
 ```bash
 cd davivieira
 go test ./...
 ```
-
-## Next Steps
-
-Later chapters can extend this baseline by adding:
-
-- more application services
-- additional framework implementations
-- input adapters such as HTTP
-- persistent infrastructure such as PostgreSQL

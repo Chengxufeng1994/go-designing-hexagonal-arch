@@ -3,26 +3,47 @@ package file_test
 import (
 	"testing"
 
+	"davivieira/internal/domain/entity"
 	fileadapter "davivieira/internal/framework/adapters/output/file"
 )
 
-func TestRouterViewFileAdapterFetchRoutersReturnsSeedData(t *testing.T) {
-	adapter := fileadapter.NewRouterViewFileAdapter()
-
-	routers, err := adapter.FetchRouters()
-	if err != nil {
-		t.Fatalf("FetchRouters() error = %v", err)
+func TestRouterViewFileAdapter(t *testing.T) {
+	tests := []struct {
+		name           string
+		wantLen        int
+		wantFirstID    string
+		wantSecondType string
+	}{
+		{
+			name:           "fetch routers returns seed data",
+			wantLen:        3,
+			wantFirstID:    "11111111-1111-1111-1111-111111111111",
+			wantSecondType: "CORE",
+		},
 	}
 
-	if len(routers) != 3 {
-		t.Fatalf("expected 3 routers, got %d", len(routers))
-	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			adapter := fileadapter.NewRouterViewFileAdapter()
 
-	if routers[0].RouterID.String() != "router-01" {
-		t.Fatalf("expected first RouterID router-01, got %q", routers[0].RouterID.String())
-	}
+			routers, err := adapter.FetchRouters()
+			if err != nil {
+				t.Fatalf("FetchRouters() error = %v", err)
+			}
 
-	if string(routers[1].RouterType) != "CORE" {
-		t.Fatalf("expected second RouterType CORE, got %q", string(routers[1].RouterType))
+			if len(routers) != tt.wantLen {
+				t.Fatalf("expected %d routers, got %d", tt.wantLen, len(routers))
+			}
+
+			var _ []entity.Router = routers
+
+			if routers[0].RouterID.String() != tt.wantFirstID {
+				t.Fatalf("unexpected first RouterID %q", routers[0].RouterID.String())
+			}
+
+			if routers[1].RouterType.Value() != tt.wantSecondType {
+				t.Fatalf("expected second RouterType %s, got %q", tt.wantSecondType, routers[1].RouterType.Value())
+			}
+		})
 	}
 }

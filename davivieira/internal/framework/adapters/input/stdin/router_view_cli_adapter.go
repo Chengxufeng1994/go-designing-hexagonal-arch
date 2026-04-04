@@ -2,7 +2,8 @@ package stdin
 
 import (
 	"davivieira/internal/application/usecases"
-	"davivieira/internal/domain"
+	"davivieira/internal/domain/entity"
+	"davivieira/internal/domain/valueobject"
 )
 
 type RouterViewCLIAdapter struct {
@@ -13,11 +14,11 @@ func NewRouterViewCLIAdapter(routerViewUseCase usecases.RouterViewUseCase) Route
 	return RouterViewCLIAdapter{routerViewUseCase: routerViewUseCase}
 }
 
-func (a RouterViewCLIAdapter) ObtainRelatedRouters(routerType string) ([]domain.Router, error) {
-	normalizedType, err := domain.NewRouterType(routerType)
+func (a RouterViewCLIAdapter) ObtainRelatedRouters(routerType string) ([]entity.Router, error) {
+	normalizedType, err := valueobject.NewRouterType(routerType)
 	if err != nil {
 		return nil, err
 	}
 
-	return a.routerViewUseCase.GetRouters(domain.FilterRouterByType(normalizedType))
+	return a.routerViewUseCase.GetRouters(entity.FilterRouterByType(normalizedType))
 }

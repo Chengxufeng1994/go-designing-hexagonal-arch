@@ -1,6 +1,12 @@
-package domain
+package valueobject
 
-import "strings"
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
+
+var ErrInvalidRouterType = errors.New("invalid router type")
 
 type RouterType string
 
@@ -30,4 +36,12 @@ func NewRouterType(value string) (RouterType, error) {
 
 func (rt RouterType) Equal(other RouterType) bool {
 	return rt == other
+}
+
+func (rt RouterType) String() string {
+	return fmt.Sprintf("RouterType {\n  value = %s\n}", string(rt))
+}
+
+func (rt RouterType) Value() string {
+	return string(rt)
 }

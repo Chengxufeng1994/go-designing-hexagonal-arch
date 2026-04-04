@@ -1,7 +1,7 @@
 package output
 
-import "davivieira/internal/domain"
+import "davivieira/internal/domain/entity"
 
 type RouterViewOutputPort interface {
-	FetchRouters() ([]domain.Router, error)
+	FetchRouters() ([]entity.Router, error)
 }

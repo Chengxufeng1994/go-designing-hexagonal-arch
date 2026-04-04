@@ -5,13 +5,15 @@ import (
 	"log"
 
 	inputport "davivieira/internal/application/ports/input"
+	"davivieira/internal/domain/service"
 	adapterinput "davivieira/internal/framework/adapters/input/stdin"
 	adapteroutput "davivieira/internal/framework/adapters/output/file"
 )
 
 func main() {
 	fileAdapter := adapteroutput.NewRouterViewFileAdapter()
-	routerViewUseCase := inputport.NewRouterViewInputPort(fileAdapter)
+	routerSearch := service.RouterSearch{}
+	routerViewUseCase := inputport.NewRouterViewInputPort(fileAdapter, routerSearch)
 	cli := adapterinput.NewRouterViewCLIAdapter(routerViewUseCase)
 
 	routers, err := cli.ObtainRelatedRouters("edge")
@@ -20,6 +22,6 @@ func main() {
 	}
 
 	for _, router := range routers {
-		fmt.Printf("router: %s (%s)\n", router.RouterID.String(), string(router.RouterType))
+		fmt.Printf("router: %v\n", router)
 	}
 }
