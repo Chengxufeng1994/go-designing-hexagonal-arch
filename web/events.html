@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Topology & Inventory | Events</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>Events</h1>
+      <p>Live WebSocket feed from <code>ws://localhost:8080/events</code>.</p>
+    </header>
+
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="add.html">Add Network</a>
+      <a href="get.html">Get Router</a>
+      <a href="events.html">Events</a>
+    </nav>
+
+    <section class="card">
+      <div class="actions">
+        <button type="button" onclick="connectEvents()">Connect</button>
+        <button type="button" class="secondary" onclick="disconnectEvents()">Disconnect</button>
+      </div>
+      <div id="message" class="message">Ready to receive events.</div>
+      <div id="events" class="events"></div>
+    </section>
+  </main>
+
+  <script src="js/websocketclient.js"></script>
+</body>
+</html>

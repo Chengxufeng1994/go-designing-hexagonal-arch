@@ -10,4 +10,7 @@ type RouterNetworkUseCase interface {
 		routerID valueobject.RouterID,
 		network valueobject.Network,
 	) (entity.Router, error)
+	GetRouter(
+		routerID valueobject.RouterID,
+	) (entity.Router, error)
 }

@@ -28,6 +28,13 @@ func (s *stubRouterNetworkUseCase) AddNetworkToRouter(
 	return s.router, s.err
 }
 
+func (s *stubRouterNetworkUseCase) GetRouter(
+	routerID valueobject.RouterID,
+) (entity.Router, error) {
+	s.capturedRouterID = routerID
+	return s.router, s.err
+}
+
 func TestRouterNetworkCLIAdapter(t *testing.T) {
 	tests := []struct {
 		name         string

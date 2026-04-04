@@ -35,6 +35,15 @@ func (a BaseRouterNetworkAdapter) AddNetworkToRouter(
 	return a.routerNetworkUseCase.AddNetworkToRouter(routerIDValueObject, networkValueObject)
 }
 
+func (a BaseRouterNetworkAdapter) GetRouter(routerID string) (entity.Router, error) {
+	routerIDValueObject, err := valueobject.NewRouterID(routerID)
+	if err != nil {
+		return entity.Router{}, err
+	}
+
+	return a.routerNetworkUseCase.GetRouter(routerIDValueObject)
+}
+
 func parseRouterNetworkArgs(
 	routerID string,
 	address string,

@@ -7,6 +7,8 @@ import (
 	inputport "davivieira/internal/application/ports/input"
 	"davivieira/internal/domain/service"
 	adapterinput "davivieira/internal/framework/adapters/input/rest"
+	inputwebsocket "davivieira/internal/framework/adapters/input/websocket"
+	outputkafka "davivieira/internal/framework/adapters/output/kafka"
 	adapteroutput "davivieira/internal/framework/adapters/output/sqlite"
 )
 
@@ -16,11 +18,21 @@ func main() {
 		log.Fatal(err)
 	}
 
+	websocketInputAdapter := inputwebsocket.NewNotifyEventWebSocketAdapter()
 	networkOperation := service.NetworkOperation{}
-	routerNetworkUseCase := inputport.NewRouterNetworkInputPort(sqliteAdapter, networkOperation)
+	routerNetworkUseCase := inputport.NewRouterNetworkInputPortWithNotify(
+		sqliteAdapter,
+		outputkafka.NewNotifyEventKafkaAdapter(
+			outputkafka.DefaultConfig(),
+			websocketInputAdapter,
+		),
+		networkOperation,
+	)
 	restAdapter := adapterinput.NewRouterNetworkRESTAdapter(routerNetworkUseCase)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/network/add", restAdapter.HandleAddNetwork)
+	mux.HandleFunc("/network/get", restAdapter.HandleGetRouter)
+	mux.HandleFunc("/events", websocketInputAdapter.HandleConnections)
 
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }

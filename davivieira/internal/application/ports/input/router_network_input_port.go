@@ -12,6 +12,7 @@ var _ usecases.RouterNetworkUseCase = (*RouterNetworkInputPort)(nil)
 
 type RouterNetworkInputPort struct {
 	outputPort       outputport.RouterNetworkOutputPort
+	notifyOutputPort outputport.NotifyEventOutputPort
 	networkOperation service.NetworkOperation
 }
 
@@ -21,6 +22,18 @@ func NewRouterNetworkInputPort(
 ) RouterNetworkInputPort {
 	return RouterNetworkInputPort{
 		outputPort:       outputPort,
+		networkOperation: networkOperation,
+	}
+}
+
+func NewRouterNetworkInputPortWithNotify(
+	outputPort outputport.RouterNetworkOutputPort,
+	notifyOutputPort outputport.NotifyEventOutputPort,
+	networkOperation service.NetworkOperation,
+) RouterNetworkInputPort {
+	return RouterNetworkInputPort{
+		outputPort:       outputPort,
+		notifyOutputPort: notifyOutputPort,
 		networkOperation: networkOperation,
 	}
 }
@@ -43,7 +56,22 @@ func (p RouterNetworkInputPort) AddNetworkToRouter(
 		return updatedRouter, err
 	}
 
+	p.sendAddingEvent(updatedRouter, network)
+
 	return updatedRouter, nil
+}
+
+func (p RouterNetworkInputPort) GetRouter(
+	routerID valueobject.RouterID,
+) (entity.Router, error) {
+	router, err := p.fetchRouter(routerID)
+	if err != nil {
+		return entity.Router{}, err
+	}
+
+	p.sendRetrievingEvent(routerID)
+
+	return router, nil
 }
 
 func (p RouterNetworkInputPort) fetchRouter(
@@ -61,4 +89,25 @@ func (p RouterNetworkInputPort) createNetwork(
 
 func (p RouterNetworkInputPort) persistRouter(router entity.Router) error {
 	return p.outputPort.PersistRouter(router)
+}
+
+func (p RouterNetworkInputPort) sendAddingEvent(
+	router entity.Router,
+	network valueobject.Network,
+) {
+	if p.notifyOutputPort == nil {
+		return
+	}
+
+	_ = p.notifyOutputPort.SendEvent(
+		"Adding " + network.Name + " network to router " + router.RouterID.String(),
+	)
+}
+
+func (p RouterNetworkInputPort) sendRetrievingEvent(routerID valueobject.RouterID) {
+	if p.notifyOutputPort == nil {
+		return
+	}
+
+	_ = p.notifyOutputPort.SendEvent("Retrieving router ID " + routerID.String())
 }

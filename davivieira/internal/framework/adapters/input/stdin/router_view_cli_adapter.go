@@ -3,7 +3,6 @@ package stdin
 import (
 	"davivieira/internal/application/usecases"
 	"davivieira/internal/domain/entity"
-	"davivieira/internal/domain/valueobject"
 )
 
 type RouterViewCLIAdapter struct {
@@ -15,10 +14,10 @@ func NewRouterViewCLIAdapter(routerViewUseCase usecases.RouterViewUseCase) Route
 }
 
 func (a RouterViewCLIAdapter) ObtainRelatedRouters(routerType string) ([]entity.Router, error) {
-	normalizedType, err := valueobject.NewRouterType(routerType)
+	command, err := usecases.NewRelatedRoutersCommand(routerType)
 	if err != nil {
 		return nil, err
 	}
 
-	return a.routerViewUseCase.GetRouters(entity.FilterRouterByType(normalizedType))
+	return a.routerViewUseCase.GetRelatedRouters(command)
 }

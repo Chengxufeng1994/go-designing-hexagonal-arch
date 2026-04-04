@@ -3,18 +3,19 @@ package stdin_test
 import (
 	"testing"
 
+	"davivieira/internal/application/usecases"
 	"davivieira/internal/domain/entity"
 	"davivieira/internal/domain/valueobject"
 	adapterinput "davivieira/internal/framework/adapters/input/stdin"
 )
 
 type stubRouterViewUseCase struct {
-	captured entity.RouterPredicate
+	captured usecases.RelatedRoutersCommand
 	routers  []entity.Router
 }
 
-func (s *stubRouterViewUseCase) GetRouters(
-	command entity.RouterPredicate,
+func (s *stubRouterViewUseCase) GetRelatedRouters(
+	command usecases.RelatedRoutersCommand,
 ) ([]entity.Router, error) {
 	s.captured = command
 	return s.routers, nil
@@ -48,8 +49,8 @@ func TestRouterViewCLIAdapter(t *testing.T) {
 				t.Fatalf("Execute() error = %v", err)
 			}
 
-			if !useCase.captured(entity.Router{RouterID: routerID, RouterType: routerType}) {
-				t.Fatalf("expected captured predicate to match EDGE router")
+			if useCase.captured.GetType() != routerType {
+				t.Fatalf("expected captured router type %q, got %q", routerType, useCase.captured.GetType())
 			}
 
 			if len(routers) != tt.wantLen {

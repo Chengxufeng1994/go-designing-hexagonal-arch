@@ -35,7 +35,7 @@ func NewRouterViewFileAdapter() *RouterViewFileAdapter {
 	return routerViewFileAdapterInstance
 }
 
-func (a *RouterViewFileAdapter) FetchRouters() ([]entity.Router, error) {
+func (a *RouterViewFileAdapter) FetchRelatedRouters() ([]entity.Router, error) {
 	file, err := os.Open(a.filePath)
 	if err != nil {
 		return nil, err

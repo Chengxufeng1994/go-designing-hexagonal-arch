@@ -2,17 +2,15 @@ package sqlite
 
 import (
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	outputport "davivieira/internal/application/ports/output"
 	"davivieira/internal/domain/entity"
 	"davivieira/internal/domain/valueobject"
-	jsondto "davivieira/internal/framework/adapters/output/file/json"
-	filemappers "davivieira/internal/framework/adapters/output/file/mappers"
 	"davivieira/internal/framework/adapters/output/sqlite/data"
 	sqlitemappers "davivieira/internal/framework/adapters/output/sqlite/mappers"
 
@@ -20,6 +18,7 @@ import (
 )
 
 var ErrRouterNotFound = errors.New("router not found")
+
 var _ outputport.RouterNetworkOutputPort = (*RouterNetworkSQLiteAdapter)(nil)
 
 type RouterNetworkSQLiteAdapter struct {
@@ -41,11 +40,7 @@ func newRouterNetworkSQLiteAdapter(dbPath string) (*RouterNetworkSQLiteAdapter, 
 	}
 
 	adapter := &RouterNetworkSQLiteAdapter{db: db}
-	if err := adapter.initSchema(); err != nil {
-		return nil, err
-	}
-
-	if err := adapter.seedIfEmpty(); err != nil {
+	if err := adapter.setupSQLiteDatabase(); err != nil {
 		return nil, err
 	}
 
@@ -80,7 +75,9 @@ func (a *RouterNetworkSQLiteAdapter) PersistRouter(router entity.Router) error {
 	}
 	defer tx.Rollback()
 
-	routerRecord, switchRecord, networkRecords := sqlitemappers.RouterSQLiteMapper{}.ToRecords(router)
+	routerRecord, switchRecord, networkRecords := sqlitemappers.RouterSQLiteMapper{}.ToRecords(
+		router,
+	)
 
 	if _, err := tx.Exec(
 		`INSERT OR REPLACE INTO routers(router_id, router_type) VALUES(?, ?)`,
@@ -91,7 +88,7 @@ func (a *RouterNetworkSQLiteAdapter) PersistRouter(router entity.Router) error {
 	}
 
 	if _, err := tx.Exec(
-		`INSERT OR REPLACE INTO switches(switch_id, router_id, switch_type, address, protocol) VALUES(?, ?, ?, ?, ?)`,
+		`INSERT OR REPLACE INTO switches(switch_id, router_id, switch_type, switch_ip_address, switch_ip_protocol) VALUES(?, ?, ?, ?, ?)`,
 		switchRecord.SwitchID,
 		switchRecord.RouterID,
 		switchRecord.SwitchType.Value(),
@@ -110,7 +107,7 @@ func (a *RouterNetworkSQLiteAdapter) PersistRouter(router entity.Router) error {
 
 	for _, networkRecord := range networkRecords {
 		if _, err := tx.Exec(
-			`INSERT INTO networks(switch_id, address, protocol, name, cidr) VALUES(?, ?, ?, ?, ?)`,
+			`INSERT INTO networks(switch_id, network_address, network_protocol, network_name, network_cidr) VALUES(?, ?, ?, ?, ?)`,
 			networkRecord.SwitchID,
 			networkRecord.Address.Address,
 			networkRecord.Address.Protocol.Value(),
@@ -124,40 +121,22 @@ func (a *RouterNetworkSQLiteAdapter) PersistRouter(router entity.Router) error {
 	return tx.Commit()
 }
 
-func (a *RouterNetworkSQLiteAdapter) initSchema() error {
-	statements := []string{
-		`CREATE TABLE IF NOT EXISTS routers (
-			router_id TEXT PRIMARY KEY,
-			router_type TEXT NOT NULL
-		)`,
-		`CREATE TABLE IF NOT EXISTS switches (
-			switch_id TEXT PRIMARY KEY,
-			router_id TEXT NOT NULL UNIQUE,
-			switch_type TEXT NOT NULL,
-			address TEXT NOT NULL,
-			protocol TEXT NOT NULL
-		)`,
-		`CREATE TABLE IF NOT EXISTS networks (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			switch_id TEXT NOT NULL,
-			address TEXT NOT NULL,
-			protocol TEXT NOT NULL,
-			name TEXT NOT NULL,
-			cidr INTEGER NOT NULL
-		)`,
-	}
-
-	for _, statement := range statements {
-		if _, err := a.db.Exec(statement); err != nil {
-			return err
-		}
-	}
-
-	return nil
+func (a *RouterNetworkSQLiteAdapter) setupSQLiteDatabase() error {
+	return a.seedIfEmptyFromSQL()
 }
 
-func (a *RouterNetworkSQLiteAdapter) seedIfEmpty() error {
+func (a *RouterNetworkSQLiteAdapter) seedIfEmptyFromSQL() error {
 	var count int
+	if err := a.db.QueryRow(
+		`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'routers'`,
+	).Scan(&count); err != nil {
+		return err
+	}
+
+	if count == 0 {
+		return a.executeInventorySQL()
+	}
+
 	if err := a.db.QueryRow(`SELECT COUNT(*) FROM routers`).Scan(&count); err != nil {
 		return err
 	}
@@ -166,24 +145,23 @@ func (a *RouterNetworkSQLiteAdapter) seedIfEmpty() error {
 		return nil
 	}
 
-	content, err := os.ReadFile(routerInventoryPath())
+	return a.executeInventorySQL()
+}
+
+func (a *RouterNetworkSQLiteAdapter) executeInventorySQL() error {
+	content, err := os.ReadFile(inventorySQLPath())
 	if err != nil {
 		return err
 	}
 
-	var routersJSON []jsondto.Router
-	if err := json.Unmarshal(content, &routersJSON); err != nil {
-		return err
-	}
-
-	mapper := filemappers.RouterJSONFileMapper{}
-	for _, routerJSON := range routersJSON {
-		router, err := mapper.ToDomain(routerJSON)
-		if err != nil {
-			return err
+	statements := strings.Split(string(content), ";")
+	for _, statement := range statements {
+		trimmed := strings.TrimSpace(statement)
+		if trimmed == "" {
+			continue
 		}
 
-		if err := a.PersistRouter(router); err != nil {
+		if _, err := a.db.Exec(trimmed); err != nil {
 			return err
 		}
 	}
@@ -209,7 +187,7 @@ func (a *RouterNetworkSQLiteAdapter) fetchSwitchRecord(routerID string) (data.Sw
 	var address string
 	var protocol data.ProtocolRecord
 	err := a.db.QueryRow(
-		`SELECT switch_id, router_id, switch_type, address, protocol FROM switches WHERE router_id = ?`,
+		`SELECT switch_id, router_id, switch_type, switch_ip_address, switch_ip_protocol FROM switches WHERE router_id = ?`,
 		routerID,
 	).Scan(&record.SwitchID, &record.RouterID, &record.SwitchType, &address, &protocol)
 	record.Address = data.IPRecord{
@@ -219,9 +197,11 @@ func (a *RouterNetworkSQLiteAdapter) fetchSwitchRecord(routerID string) (data.Sw
 	return record, err
 }
 
-func (a *RouterNetworkSQLiteAdapter) fetchNetworkRecords(switchID string) ([]data.NetworkRecord, error) {
+func (a *RouterNetworkSQLiteAdapter) fetchNetworkRecords(
+	switchID string,
+) ([]data.NetworkRecord, error) {
 	rows, err := a.db.Query(
-		`SELECT switch_id, address, protocol, name, cidr FROM networks WHERE switch_id = ? ORDER BY id`,
+		`SELECT switch_id, network_address, network_protocol, network_name, network_cidr FROM networks WHERE switch_id = ? ORDER BY network_id`,
 		switchID,
 	)
 	if err != nil {
@@ -254,13 +234,13 @@ func (a *RouterNetworkSQLiteAdapter) fetchNetworkRecords(switchID string) ([]dat
 	return records, rows.Err()
 }
 
-func routerInventoryPath() string {
+func inventorySQLPath() string {
 	_, filename, _, _ := runtime.Caller(0)
 	return filepath.Join(
 		filepath.Dir(filename),
 		"..", "..", "..", "..", "..",
-		"data",
-		"inventory.json",
+		"testdata",
+		"inventory.sql",
 	)
 }
 

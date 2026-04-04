@@ -5,30 +5,38 @@ import (
 	"davivieira/internal/application/usecases"
 	"davivieira/internal/domain/entity"
 	"davivieira/internal/domain/service"
+	"davivieira/internal/domain/valueobject"
 )
 
 var _ usecases.RouterViewUseCase = (*RouterViewInputPort)(nil)
 
 type RouterViewInputPort struct {
-	outputPort   outputport.RouterViewOutputPort
-	routerSearch service.RouterSearch
+	outputPort outputport.RouterViewOutputPort
 }
 
 func NewRouterViewInputPort(
 	outputPort outputport.RouterViewOutputPort,
-	routerSearch service.RouterSearch,
 ) RouterViewInputPort {
 	return RouterViewInputPort{
-		outputPort:   outputPort,
-		routerSearch: routerSearch,
+		outputPort: outputPort,
 	}
 }
 
-func (p RouterViewInputPort) GetRouters(predicate entity.RouterPredicate) ([]entity.Router, error) {
-	routers, err := p.outputPort.FetchRouters()
+func (p RouterViewInputPort) GetRelatedRouters(
+	command usecases.RelatedRoutersCommand,
+) ([]entity.Router, error) {
+	routers, err := p.outputPort.FetchRelatedRouters()
 	if err != nil {
 		return nil, err
 	}
 
-	return p.routerSearch.RetrieveRouter(routers, predicate), nil
+	return p.fetchRelatedRouters(command.GetType(), routers), nil
+}
+
+func (p RouterViewInputPort) fetchRelatedRouters(
+	routerType valueobject.RouterType,
+	routers []entity.Router,
+) []entity.Router {
+	predicate := entity.FilterRouterByType(routerType)
+	return service.RouterSearch{}.RetrieveRouter(routers, predicate)
 }

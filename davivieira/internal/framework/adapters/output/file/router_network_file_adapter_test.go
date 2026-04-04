@@ -98,3 +98,27 @@ func TestNewRouterNetworkFileAdapterSingleton(t *testing.T) {
 		t.Fatalf("expected singleton instance")
 	}
 }
+
+func TestRouterNetworkFileAdapterCreatesRuntimeInventoryFromExample(t *testing.T) {
+	sourcePath := filepath.Join("..", "..", "..", "..", "..", "data", "inventory.example.json")
+	sourceContent, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("ReadFile() error = %v", err)
+	}
+
+	tempDir := t.TempDir()
+	tempPath := filepath.Join(tempDir, "inventory.json")
+
+	if err := ensureRuntimeInventoryFile(tempPath); err != nil {
+		t.Fatalf("ensureRuntimeInventoryFile() error = %v", err)
+	}
+
+	gotContent, err := os.ReadFile(tempPath)
+	if err != nil {
+		t.Fatalf("ReadFile() error = %v", err)
+	}
+
+	if string(gotContent) != string(sourceContent) {
+		t.Fatalf("expected runtime inventory to match inventory.example.json")
+	}
+}

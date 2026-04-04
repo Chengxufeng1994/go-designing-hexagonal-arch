@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Topology & Inventory | Add Network</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>Add Network</h1>
+      <p>Send a request to <code>/network/add</code>.</p>
+    </header>
+
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="add.html">Add Network</a>
+      <a href="get.html">Get Router</a>
+      <a href="events.html">Events</a>
+    </nav>
+
+    <section class="card">
+      <div class="field">
+        <label for="routerId">Router ID</label>
+        <input id="routerId" value="ca23800e-9b5a-11eb-a8b3-0242ac130003">
+      </div>
+      <div class="field">
+        <label for="address">Network Address</label>
+        <input id="address" value="20.0.0.0">
+      </div>
+      <div class="field">
+        <label for="name">Network Name</label>
+        <input id="name" value="Marketing">
+      </div>
+      <div class="field">
+        <label for="cidr">CIDR</label>
+        <input id="cidr" value="8">
+      </div>
+      <div class="actions">
+        <button type="button" onclick="addNetworkToRouter()">Submit</button>
+      </div>
+      <div id="message" class="message"></div>
+      <pre id="response" class="tree"></pre>
+    </section>
+  </main>
+
+  <script src="js/networkTools.js"></script>
+</body>
+</html>

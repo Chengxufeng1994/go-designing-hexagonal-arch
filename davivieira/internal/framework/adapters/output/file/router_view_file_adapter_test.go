@@ -26,9 +26,9 @@ func TestRouterViewFileAdapter(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			adapter := fileadapter.NewRouterViewFileAdapter()
 
-			routers, err := adapter.FetchRouters()
+			routers, err := adapter.FetchRelatedRouters()
 			if err != nil {
-				t.Fatalf("FetchRouters() error = %v", err)
+				t.Fatalf("FetchRelatedRouters() error = %v", err)
 			}
 
 			if len(routers) != tt.wantLen {

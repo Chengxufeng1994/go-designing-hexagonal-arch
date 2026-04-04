@@ -36,12 +36,20 @@ func TestRouterNetworkSQLiteAdapterFetchRouterByID(t *testing.T) {
 	}
 
 	networks := router.NetworkSwitch.GetNetworks()
-	if len(networks) != 1 {
-		t.Fatalf("expected 1 network, got %d", len(networks))
+	if len(networks) != 3 {
+		t.Fatalf("expected 3 networks, got %d", len(networks))
 	}
 
 	if networks[0].Name != "HR" {
 		t.Fatalf("unexpected network name %q", networks[0].Name)
+	}
+
+	if networks[1].Name != "Marketing" {
+		t.Fatalf("unexpected second network name %q", networks[1].Name)
+	}
+
+	if networks[2].Name != "Engineering" {
+		t.Fatalf("unexpected third network name %q", networks[2].Name)
 	}
 }
 
@@ -72,11 +80,11 @@ func TestRouterNetworkSQLiteAdapterPersistRouter(t *testing.T) {
 	}
 
 	networks := updatedRouter.NetworkSwitch.GetNetworks()
-	if len(networks) != 2 {
-		t.Fatalf("expected 2 networks, got %d", len(networks))
+	if len(networks) != 4 {
+		t.Fatalf("expected 4 networks, got %d", len(networks))
 	}
 
-	if networks[1].Name != "Marketing" {
-		t.Fatalf("unexpected second network name %q", networks[1].Name)
+	if networks[3].Name != "Marketing" {
+		t.Fatalf("unexpected fourth network name %q", networks[3].Name)
 	}
 }

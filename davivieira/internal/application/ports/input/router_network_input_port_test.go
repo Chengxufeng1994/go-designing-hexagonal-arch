@@ -32,6 +32,18 @@ func (s *stubRouterNetworkOutputPort) PersistRouter(router entity.Router) error 
 	return s.saveErr
 }
 
+type stubNotifyEventOutputPort struct {
+	events []string
+	err    error
+	calls  int
+}
+
+func (s *stubNotifyEventOutputPort) SendEvent(event string) error {
+	s.calls++
+	s.events = append(s.events, event)
+	return s.err
+}
+
 func TestRouterNetworkInputPort(t *testing.T) {
 	fetchErr := errors.New("router not found")
 	saveErr := errors.New("save failed")
@@ -147,6 +159,160 @@ func TestRouterNetworkInputPort(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRouterNetworkInputPortNotificationBehavior(t *testing.T) {
+	routerID, _ := valueobject.NewRouterID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
+	edgeType, _ := valueobject.NewRouterType("EDGE")
+	switchType, _ := valueobject.NewSwitchType("layer 2")
+	switchID, _ := valueobject.NewSwitchID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+	switchAddress, _ := valueobject.NewIP("192.168.0.10")
+	existingNetwork := mustNetwork(t, "10.0.0.0", "backbone", 24)
+	newNetwork := mustNetwork(t, "20.0.0.0", "Marketing", 8)
+	notifyErr := errors.New("notify failed")
+
+	router := entity.NewRouter(edgeType, routerID)
+	router.NetworkSwitch = entity.NewSwitch(
+		switchType,
+		switchID,
+		[]valueobject.Network{existingNetwork},
+		switchAddress,
+	)
+
+	t.Run("sends adding event after save succeeds", func(t *testing.T) {
+		outputPort := &stubRouterNetworkOutputPort{fetchRouter: router}
+		notifyPort := &stubNotifyEventOutputPort{}
+		useCase := inputport.NewRouterNetworkInputPortWithNotify(
+			outputPort,
+			notifyPort,
+			service.NetworkOperation{},
+		)
+
+		gotRouter, err := useCase.AddNetworkToRouter(routerID, newNetwork)
+		if err != nil {
+			t.Fatalf("AddNetworkToRouter() error = %v", err)
+		}
+
+		if len(gotRouter.RetrieveNetworks()) != 2 {
+			t.Fatalf("expected 2 networks, got %d", len(gotRouter.RetrieveNetworks()))
+		}
+
+		if notifyPort.calls != 1 {
+			t.Fatalf("expected 1 notify call, got %d", notifyPort.calls)
+		}
+
+		wantEvent := "Adding Marketing network to router ca23800e-9b5a-11eb-a8b3-0242ac130003"
+		if notifyPort.events[0] != wantEvent {
+			t.Fatalf("expected event %q, got %q", wantEvent, notifyPort.events[0])
+		}
+	})
+
+	t.Run("does not send adding event when save fails", func(t *testing.T) {
+		outputPort := &stubRouterNetworkOutputPort{
+			fetchRouter: router,
+			saveErr:     errors.New("save failed"),
+		}
+		notifyPort := &stubNotifyEventOutputPort{}
+		useCase := inputport.NewRouterNetworkInputPortWithNotify(
+			outputPort,
+			notifyPort,
+			service.NetworkOperation{},
+		)
+
+		_, err := useCase.AddNetworkToRouter(routerID, newNetwork)
+		if err == nil {
+			t.Fatalf("expected save error")
+		}
+
+		if notifyPort.calls != 0 {
+			t.Fatalf("expected 0 notify calls, got %d", notifyPort.calls)
+		}
+	})
+
+	t.Run("ignores notify error after add success", func(t *testing.T) {
+		outputPort := &stubRouterNetworkOutputPort{fetchRouter: router}
+		notifyPort := &stubNotifyEventOutputPort{err: notifyErr}
+		useCase := inputport.NewRouterNetworkInputPortWithNotify(
+			outputPort,
+			notifyPort,
+			service.NetworkOperation{},
+		)
+
+		_, err := useCase.AddNetworkToRouter(routerID, newNetwork)
+		if err != nil {
+			t.Fatalf("expected nil error, got %v", err)
+		}
+
+		if notifyPort.calls != 1 {
+			t.Fatalf("expected 1 notify call, got %d", notifyPort.calls)
+		}
+	})
+
+	t.Run("sends retrieving event after fetch succeeds", func(t *testing.T) {
+		outputPort := &stubRouterNetworkOutputPort{fetchRouter: router}
+		notifyPort := &stubNotifyEventOutputPort{}
+		useCase := inputport.NewRouterNetworkInputPortWithNotify(
+			outputPort,
+			notifyPort,
+			service.NetworkOperation{},
+		)
+
+		gotRouter, err := useCase.GetRouter(routerID)
+		if err != nil {
+			t.Fatalf("GetRouter() error = %v", err)
+		}
+
+		if gotRouter.RouterID.String() != routerID.String() {
+			t.Fatalf("expected router id %q, got %q", routerID.String(), gotRouter.RouterID.String())
+		}
+
+		if notifyPort.calls != 1 {
+			t.Fatalf("expected 1 notify call, got %d", notifyPort.calls)
+		}
+
+		wantEvent := "Retrieving router ID ca23800e-9b5a-11eb-a8b3-0242ac130003"
+		if notifyPort.events[0] != wantEvent {
+			t.Fatalf("expected event %q, got %q", wantEvent, notifyPort.events[0])
+		}
+	})
+
+	t.Run("does not send retrieving event when fetch fails", func(t *testing.T) {
+		outputPort := &stubRouterNetworkOutputPort{fetchErr: errors.New("fetch failed")}
+		notifyPort := &stubNotifyEventOutputPort{}
+		useCase := inputport.NewRouterNetworkInputPortWithNotify(
+			outputPort,
+			notifyPort,
+			service.NetworkOperation{},
+		)
+
+		_, err := useCase.GetRouter(routerID)
+		if err == nil {
+			t.Fatalf("expected fetch error")
+		}
+
+		if notifyPort.calls != 0 {
+			t.Fatalf("expected 0 notify calls, got %d", notifyPort.calls)
+		}
+	})
+
+	t.Run("ignores notify error after get success", func(t *testing.T) {
+		outputPort := &stubRouterNetworkOutputPort{fetchRouter: router}
+		notifyPort := &stubNotifyEventOutputPort{err: notifyErr}
+		useCase := inputport.NewRouterNetworkInputPortWithNotify(
+			outputPort,
+			notifyPort,
+			service.NetworkOperation{},
+		)
+
+		_, err := useCase.GetRouter(routerID)
+		if err != nil {
+			t.Fatalf("expected nil error, got %v", err)
+		}
+
+		if notifyPort.calls != 1 {
+			t.Fatalf("expected 1 notify call, got %d", notifyPort.calls)
+		}
+	})
 }
 
 func mustNetwork(t *testing.T, address, name string, cidr int) valueobject.Network {

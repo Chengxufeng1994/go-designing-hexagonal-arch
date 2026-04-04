@@ -81,6 +81,10 @@ func (a *RouterNetworkFileAdapter) loadRouters() ([]entity.Router, error) {
 }
 
 func (a *RouterNetworkFileAdapter) loadRouterJSONs() ([]jsondto.Router, error) {
+	if err := ensureRuntimeInventoryFile(a.filePath); err != nil {
+		return nil, err
+	}
+
 	content, err := os.ReadFile(a.filePath)
 	if err != nil {
 		return nil, err
@@ -92,6 +96,25 @@ func (a *RouterNetworkFileAdapter) loadRouterJSONs() ([]jsondto.Router, error) {
 	}
 
 	return routers, nil
+}
+
+func ensureRuntimeInventoryFile(path string) error {
+	if _, err := os.Stat(path); err == nil {
+		return nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+
+	content, err := os.ReadFile(inventoryExamplePath())
+	if err != nil {
+		return err
+	}
+
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+
+	return os.WriteFile(path, content, 0o600)
 }
 
 func (a *RouterNetworkFileAdapter) writeRouterJSONs(routerJSONs []jsondto.Router) error {
@@ -135,5 +158,15 @@ func inventoryPath() string {
 		"..", "..", "..", "..", "..",
 		"data",
 		"inventory.json",
+	)
+}
+
+func inventoryExamplePath() string {
+	_, filename, _, _ := runtime.Caller(0)
+	return filepath.Join(
+		filepath.Dir(filename),
+		"..", "..", "..", "..", "..",
+		"data",
+		"inventory.example.json",
 	)
 }
