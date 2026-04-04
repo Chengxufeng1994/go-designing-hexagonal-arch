@@ -13,14 +13,14 @@
 ### Task 1: Update tests and seed data to fixed UUID strings
 
 **Files:**
-- Modify: `davivieira/internal/application/usecases/router_view_input_port_test.go`
-- Modify: `davivieira/internal/domain/entity/router_test.go`
-- Modify: `davivieira/internal/domain/entity/switch_test.go`
-- Modify: `davivieira/internal/domain/valueobject/switch_id_test.go`
-- Modify: `davivieira/internal/framework/adapters/input/stdin/router_view_cli_adapter_test.go`
-- Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter.go`
-- Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter_test.go`
-- Modify: `davivieira/cmd/routercli/main.go`
+- Modify: `topologyinventory/internal/application/usecases/router_view_input_port_test.go`
+- Modify: `topologyinventory/internal/domain/entity/router_test.go`
+- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/switch_id_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/stdin/router_view_cli_adapter_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter_test.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
 
 **Step 1: Replace ad-hoc IDs**
 
@@ -34,9 +34,9 @@ Expected: FAIL because the current ID types still use wrapper methods such as `V
 ### Task 2: Refactor the ID types
 
 **Files:**
-- Modify: `davivieira/internal/domain/valueobject/router_id.go`
-- Modify: `davivieira/internal/domain/valueobject/switch_id.go`
-- Modify: `davivieira/go.mod`
+- Modify: `topologyinventory/internal/domain/valueobject/router_id.go`
+- Modify: `topologyinventory/internal/domain/valueobject/switch_id.go`
+- Modify: `topologyinventory/go.mod`
 
 **Step 1: Alias to `uuid.UUID`**
 

@@ -8,11 +8,11 @@ Chapter 02 的重點，從六角架構的邊界，轉向 domain hexagon 內部�
 
 目前實作主要集中在：
 
-- `davivieira/internal/domain/entity`
-- `davivieira/internal/domain/valueobject`
-- `davivieira/internal/domain/service`
-- `davivieira/internal/domain/policy`
-- `davivieira/internal/domain/specification`
+- `topologyinventory/internal/domain/entity`
+- `topologyinventory/internal/domain/valueobject`
+- `topologyinventory/internal/domain/service`
+- `topologyinventory/internal/domain/policy`
+- `topologyinventory/internal/domain/specification`
 
 ## Java 對照 Go
 
@@ -20,35 +20,35 @@ Chapter 02 的重點，從六角架構的邊界，轉向 domain hexagon 內部�
 
 | Java repo class | Go file | 說明 |
 | --- | --- | --- |
-| `domain.entity.Router` | `davivieira/internal/domain/entity/router.go` | 責任切分大致一致 |
-| `domain.entity.Switch` | `davivieira/internal/domain/entity/switch.go` | 責任切分大致一致 |
-| `domain.entity.Event` | `davivieira/internal/domain/entity/event.go` | parse 入口保留在 entity，實際 parser 放在 policy |
-| `domain.vo.RouterType` | `davivieira/internal/domain/valueobject/router_type.go` | typed string |
-| `domain.vo.SwitchType` | `davivieira/internal/domain/valueobject/switch_type.go` | typed string |
-| `domain.vo.Protocol` | `davivieira/internal/domain/valueobject/protocol.go` | typed string，並做 parser 輸入正規化 |
-| `domain.vo.IP` | `davivieira/internal/domain/valueobject/ip.go` | 結構與 Java 版接近 |
-| `domain.vo.Network` | `davivieira/internal/domain/valueobject/network.go` | 結構與 Java 版接近 |
-| `domain.vo.Activity` | `davivieira/internal/domain/valueobject/activity.go` | 結構與 Java 版接近 |
-| `domain.vo.EventId` | `davivieira/internal/domain/valueobject/event_id.go` | 改成 string-backed value object，方向和 Java 一致 |
-| `domain.vo.ParsePolicyType` | `davivieira/internal/domain/valueobject/parse_policy_type.go` | Go 版使用 typed string |
-| `domain.service.RouterSearch` | `davivieira/internal/domain/service/router_search.go` | 以 predicate 做 router 篩選 |
-| `domain.service.EventSearch` | `davivieira/internal/domain/service/event_search.go` | 服務責任與 Java 版接近 |
-| `domain.service.NetworkOperation` | `davivieira/internal/domain/service/network_operation.go` | 服務責任接近，但修正了 CIDR 判斷 |
-| `domain.policy.EventParser` | `davivieira/internal/domain/policy/event_parser.go` | 介面與共用 parser metadata |
-| `domain.policy.RegexEventParser` | `davivieira/internal/domain/policy/regex_event_parser.go` | 對齊目前 `testdata/event` 與 `testdata/events.txt` 格式 |
-| `domain.policy.SplitEventParser` | `davivieira/internal/domain/policy/split_event_parser.go` | 對齊目前 `testdata/event` 與 `testdata/events.txt` 格式 |
-| `domain.specification.Specification` | `davivieira/internal/domain/specification/specification.go` | generic Go interface |
-| `domain.specification.AbstractSpecification` | `davivieira/internal/domain/specification/abstract_specification.go` | 提供共用 `And(...)` 行為 |
-| `domain.specification.AndSpecification` | `davivieira/internal/domain/specification/and_specification.go` | 明確的組合式 specification |
-| `domain.specification.CIDRSpecification` | `davivieira/internal/domain/specification/cidr_specification.go` | 相同職責 |
-| `domain.specification.NetworkAmountSpecification` | `davivieira/internal/domain/specification/network_amount_specification.go` | 相同職責 |
-| `domain.specification.NetworkAvailabilitySpecification` | `davivieira/internal/domain/specification/network_availability_specification.go` | 相同職責 |
-| `domain.specification.RouterTypeSpecification` | `davivieira/internal/domain/specification/router_type_specification.go` | 相同職責 |
+| `domain.entity.Router` | `topologyinventory/internal/domain/entity/router.go` | 責任切分大致一致 |
+| `domain.entity.Switch` | `topologyinventory/internal/domain/entity/switch.go` | 責任切分大致一致 |
+| `domain.entity.Event` | `topologyinventory/internal/domain/entity/event.go` | parse 入口保留在 entity，實際 parser 放在 policy |
+| `domain.vo.RouterType` | `topologyinventory/internal/domain/valueobject/router_type.go` | typed string |
+| `domain.vo.SwitchType` | `topologyinventory/internal/domain/valueobject/switch_type.go` | typed string |
+| `domain.vo.Protocol` | `topologyinventory/internal/domain/valueobject/protocol.go` | typed string，並做 parser 輸入正規化 |
+| `domain.vo.IP` | `topologyinventory/internal/domain/valueobject/ip.go` | 結構與 Java 版接近 |
+| `domain.vo.Network` | `topologyinventory/internal/domain/valueobject/network.go` | 結構與 Java 版接近 |
+| `domain.vo.Activity` | `topologyinventory/internal/domain/valueobject/activity.go` | 結構與 Java 版接近 |
+| `domain.vo.EventId` | `topologyinventory/internal/domain/valueobject/event_id.go` | 改成 string-backed value object，方向和 Java 一致 |
+| `domain.vo.ParsePolicyType` | `topologyinventory/internal/domain/valueobject/parse_policy_type.go` | Go 版使用 typed string |
+| `domain.service.RouterSearch` | `topologyinventory/internal/domain/service/router_search.go` | 以 predicate 做 router 篩選 |
+| `domain.service.EventSearch` | `topologyinventory/internal/domain/service/event_search.go` | 服務責任與 Java 版接近 |
+| `domain.service.NetworkOperation` | `topologyinventory/internal/domain/service/network_operation.go` | 服務責任接近，但修正了 CIDR 判斷 |
+| `domain.policy.EventParser` | `topologyinventory/internal/domain/policy/event_parser.go` | 介面與共用 parser metadata |
+| `domain.policy.RegexEventParser` | `topologyinventory/internal/domain/policy/regex_event_parser.go` | 對齊目前 `testdata/event` 與 `testdata/events.txt` 格式 |
+| `domain.policy.SplitEventParser` | `topologyinventory/internal/domain/policy/split_event_parser.go` | 對齊目前 `testdata/event` 與 `testdata/events.txt` 格式 |
+| `domain.specification.Specification` | `topologyinventory/internal/domain/specification/specification.go` | generic Go interface |
+| `domain.specification.AbstractSpecification` | `topologyinventory/internal/domain/specification/abstract_specification.go` | 提供共用 `And(...)` 行為 |
+| `domain.specification.AndSpecification` | `topologyinventory/internal/domain/specification/and_specification.go` | 明確的組合式 specification |
+| `domain.specification.CIDRSpecification` | `topologyinventory/internal/domain/specification/cidr_specification.go` | 相同職責 |
+| `domain.specification.NetworkAmountSpecification` | `topologyinventory/internal/domain/specification/network_amount_specification.go` | 相同職責 |
+| `domain.specification.NetworkAvailabilitySpecification` | `topologyinventory/internal/domain/specification/network_availability_specification.go` | 相同職責 |
+| `domain.specification.RouterTypeSpecification` | `topologyinventory/internal/domain/specification/router_type_specification.go` | 相同職責 |
 
 目前明確存在的差異：
 
 - `RouterID` 與 `SwitchID` 在 Go 版仍然是 UUID-backed
-- event parser 已改成配合目前 `davivieira/testdata` 下的 log 樣本
+- event parser 已改成配合目前 `topologyinventory/testdata` 下的 log 樣本
 - parser 為了避開 Go 的 import cycle，會先回 intermediate parsed fields，再由 entity 組成 `Event`
 
 ## 技術需求
@@ -98,7 +98,7 @@ Chapter 02 並沒有改掉這個結構，而是把 domain 中心變厚。
 
 `Router` 仍然是核心 entity。
 
-- 檔案：`davivieira/internal/domain/entity/router.go`
+- 檔案：`topologyinventory/internal/domain/entity/router.go`
 - 身分：`RouterID`
 - 類型：`RouterType`
 - 關聯交換器：`NetworkSwitch`
@@ -117,7 +117,7 @@ Chapter 02 並沒有改掉這個結構，而是把 domain 中心變厚。
 
 `Switch` 是 Chapter 02 很明顯的新 entity。
 
-- 檔案：`davivieira/internal/domain/entity/switch.go`
+- 檔案：`topologyinventory/internal/domain/entity/switch.go`
 - 欄位：
   - `SwitchType`
   - `SwitchID`
@@ -132,7 +132,7 @@ Chapter 02 並沒有改掉這個結構，而是把 domain 中心變厚。
 
 `Event` 是和 parser/policy 線最直接相關的 entity。
 
-- 檔案：`davivieira/internal/domain/entity/event.go`
+- 檔案：`topologyinventory/internal/domain/entity/event.go`
 - 欄位：
   - `Timestamp`
   - `EventID`
@@ -162,26 +162,26 @@ Chapter 02 最重要的價值之一，就是讓 domain 不再只用 primitive �
 
 ### RouterType
 
-- 檔案：`davivieira/internal/domain/valueobject/router_type.go`
+- 檔案：`topologyinventory/internal/domain/valueobject/router_type.go`
 - 以 typed string 表示
 - constructor 會限制合法值
 
 ### SwitchType
 
-- 檔案：`davivieira/internal/domain/valueobject/switch_type.go`
+- 檔案：`topologyinventory/internal/domain/valueobject/switch_type.go`
 - 以 typed string 表示
 - 目前只允許章節中會用到的 switch 類型
 
 ### Protocol
 
-- 檔案：`davivieira/internal/domain/valueobject/protocol.go`
+- 檔案：`topologyinventory/internal/domain/valueobject/protocol.go`
 - 以 typed string 表示
 - domain 內標準值是 `IPv4`、`IPv6`
 - parser 輸入時會接受 `IP` / `IPV4`、`IP6` / `IPV6`
 
 ### IP
 
-- 檔案：`davivieira/internal/domain/valueobject/ip.go`
+- 檔案：`topologyinventory/internal/domain/valueobject/ip.go`
 - 欄位：
   - `address`
   - 自動推導出的 `protocol`
@@ -194,7 +194,7 @@ Chapter 02 最重要的價值之一，就是讓 domain 不再只用 primitive �
 
 ### Network
 
-- 檔案：`davivieira/internal/domain/valueobject/network.go`
+- 檔案：`topologyinventory/internal/domain/valueobject/network.go`
 - 欄位：
   - `address`
   - `name`
@@ -208,7 +208,7 @@ Chapter 02 最重要的價值之一，就是讓 domain 不再只用 primitive �
 
 ### Activity
 
-- 檔案：`davivieira/internal/domain/valueobject/activity.go`
+- 檔案：`topologyinventory/internal/domain/valueobject/activity.go`
 - 欄位：
   - `srcHost`
   - `dstHost`
@@ -217,7 +217,7 @@ Chapter 02 最重要的價值之一，就是讓 domain 不再只用 primitive �
 
 ### EventID
 
-- 檔案：`davivieira/internal/domain/valueobject/event_id.go`
+- 檔案：`topologyinventory/internal/domain/valueobject/event_id.go`
 
 `EventID` 現在是 string-backed value object，而不是 UUID。這點反而比之前更接近 Chapter 02 Java repo，因為 Java 裡的 `EventId` 本來就是 wrapped string。
 
@@ -257,7 +257,7 @@ Chapter 02 開始把某些不適合放在單一 entity 內的行為，搬進 dom
 
 ### RouterSearch
 
-- 檔案：`davivieira/internal/domain/service/router_search.go`
+- 檔案：`topologyinventory/internal/domain/service/router_search.go`
 
 責任：
 
@@ -267,7 +267,7 @@ Chapter 02 開始把某些不適合放在單一 entity 內的行為，搬進 dom
 
 ### EventSearch
 
-- 檔案：`davivieira/internal/domain/service/event_search.go`
+- 檔案：`topologyinventory/internal/domain/service/event_search.go`
 
 責任：
 
@@ -281,7 +281,7 @@ Chapter 02 開始把某些不適合放在單一 entity 內的行為，搬進 dom
 
 ### NetworkOperation
 
-- 檔案：`davivieira/internal/domain/service/network_operation.go`
+- 檔案：`topologyinventory/internal/domain/service/network_operation.go`
 
 責任：
 
@@ -321,9 +321,9 @@ Go 版這裡採用的是可運作的邏輯：
 
 對應檔案：
 
-- `davivieira/internal/domain/policy/event_parser.go`
-- `davivieira/internal/domain/policy/regex_event_parser.go`
-- `davivieira/internal/domain/policy/split_event_parser.go`
+- `topologyinventory/internal/domain/policy/event_parser.go`
+- `topologyinventory/internal/domain/policy/regex_event_parser.go`
+- `topologyinventory/internal/domain/policy/split_event_parser.go`
 
 #### 為什麼這裡是 Policy
 
@@ -341,8 +341,8 @@ Go 版這裡採用的是可運作的邏輯：
 
 目前 parser 已對齊到：
 
-- `davivieira/testdata/events.txt`
-- `davivieira/testdata/event/valid.txt`
+- `topologyinventory/testdata/events.txt`
+- `topologyinventory/testdata/event/valid.txt`
 
 範例：
 
@@ -375,13 +375,13 @@ Go 版這裡採用的是可運作的邏輯：
 
 對應檔案：
 
-- `davivieira/internal/domain/specification/specification.go`
-- `davivieira/internal/domain/specification/abstract_specification.go`
-- `davivieira/internal/domain/specification/and_specification.go`
-- `davivieira/internal/domain/specification/cidr_specification.go`
-- `davivieira/internal/domain/specification/network_amount_specification.go`
-- `davivieira/internal/domain/specification/network_availability_specification.go`
-- `davivieira/internal/domain/specification/router_type_specification.go`
+- `topologyinventory/internal/domain/specification/specification.go`
+- `topologyinventory/internal/domain/specification/abstract_specification.go`
+- `topologyinventory/internal/domain/specification/and_specification.go`
+- `topologyinventory/internal/domain/specification/cidr_specification.go`
+- `topologyinventory/internal/domain/specification/network_amount_specification.go`
+- `topologyinventory/internal/domain/specification/network_availability_specification.go`
+- `topologyinventory/internal/domain/specification/router_type_specification.go`
 
 #### Specification Interface
 
@@ -462,10 +462,10 @@ Go 版目前的核心介面是：
 
 目前 Chapter 02 相關測試資料有：
 
-- `davivieira/testdata/events.txt`
-- `davivieira/testdata/routers.txt`
-- `davivieira/testdata/event/valid.txt`
-- `davivieira/testdata/event/invalid.txt`
+- `topologyinventory/testdata/events.txt`
+- `topologyinventory/testdata/routers.txt`
+- `topologyinventory/testdata/event/valid.txt`
+- `topologyinventory/testdata/event/invalid.txt`
 
 用途包括：
 

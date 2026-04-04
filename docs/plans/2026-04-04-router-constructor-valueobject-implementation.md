@@ -13,9 +13,9 @@
 ### Task 1: Update tests to call the constructor with value objects
 
 **Files:**
-- Modify: `davivieira/internal/domain/router_test.go`
-- Modify: `davivieira/internal/domain/entity/router_test.go`
-- Modify: `davivieira/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/router_test.go`
+- Modify: `topologyinventory/internal/domain/entity/router_test.go`
+- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
 
 **Step 1: Write the failing test changes**
 
@@ -29,7 +29,7 @@ Expected: FAIL because `NewRouter` still accepts raw strings.
 ### Task 2: Update the entity constructor
 
 **Files:**
-- Modify: `davivieira/internal/domain/entity/router.go`
+- Modify: `topologyinventory/internal/domain/entity/router.go`
 
 **Step 1: Change the constructor signature**
 

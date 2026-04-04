@@ -13,10 +13,10 @@
 ### Task 1: Update tests to require value objects
 
 **Files:**
-- Modify: `davivieira/internal/domain/router_test.go`
-- Modify: `davivieira/internal/application/usecases/router_view_input_port_test.go`
-- Modify: `davivieira/internal/framework/adapters/input/router_view_cli_adapter_test.go`
-- Modify: `davivieira/internal/framework/adapters/output/router_view_file_adapter_test.go`
+- Modify: `topologyinventory/internal/domain/router_test.go`
+- Modify: `topologyinventory/internal/application/usecases/router_view_input_port_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/router_view_cli_adapter_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/router_view_file_adapter_test.go`
 
 **Step 1: Write the failing test changes**
 
@@ -30,9 +30,9 @@ Expected: FAIL because the implementation still uses raw strings.
 ### Task 2: Implement domain value objects
 
 **Files:**
-- Create: `davivieira/internal/domain/router_id.go`
-- Create: `davivieira/internal/domain/router_type.go`
-- Modify: `davivieira/internal/domain/router.go`
+- Create: `topologyinventory/internal/domain/router_id.go`
+- Create: `topologyinventory/internal/domain/router_type.go`
+- Modify: `topologyinventory/internal/domain/router.go`
 
 **Step 1: Add `RouterID` and `RouterType`**
 
@@ -50,11 +50,11 @@ Expected: FAIL only where application and adapters still use raw strings.
 ### Task 3: Update application and adapters
 
 **Files:**
-- Modify: `davivieira/internal/application/usecases/router_view_use_case.go`
-- Modify: `davivieira/internal/application/ports/input/router_view_input_port.go`
-- Modify: `davivieira/internal/framework/adapters/input/router_view_cli_adapter.go`
-- Modify: `davivieira/internal/framework/adapters/output/router_view_file_adapter.go`
-- Modify: `davivieira/cmd/routercli/main.go`
+- Modify: `topologyinventory/internal/application/usecases/router_view_use_case.go`
+- Modify: `topologyinventory/internal/application/ports/input/router_view_input_port.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/router_view_cli_adapter.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/router_view_file_adapter.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
 - Modify: `docs/chapter-01.md`
 
 **Step 1: Propagate value objects**

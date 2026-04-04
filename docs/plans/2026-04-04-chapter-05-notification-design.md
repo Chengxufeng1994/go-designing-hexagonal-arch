@@ -229,7 +229,7 @@ direct WebSocket 版本保留為 fallback，不是 Chapter 05 的預設主線。
 理由：
 
 - Chapter 05 的重點是 notification architecture，不是 Kafka 維運教學
-- repo root 的 compose 最直覺，`web/` 與 `davivieira/` 都能共用
+- repo root 的 compose 最直覺，`web/` 與 `topologyinventory/` 都能共用
 - 使用者只需要 `docker compose up` 就能看到 broker 與 UI
 
 ## Go 版刻意差異

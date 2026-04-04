@@ -69,7 +69,7 @@ Chapter 05 的 Java `App.java` 已經把主線寫得很清楚：
 
 目前已確認的核心 Java classes 包括：
 
-- `dev.davivieira.App`
+- `dev.topologyinventory.App`
 - `application.usecases.RouterNetworkUseCase`
 - `application.ports.input.RouterNetworkInputPort`
 - `application.ports.output.RouterNetworkOutputPort`
@@ -96,20 +96,20 @@ Chapter 05 的 Java `App.java` 已經把主線寫得很清楚：
 
 | Java class | 目前 Go 對應 | 狀態 | 備註 |
 | --- | --- | --- | --- |
-| `App` | [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go), [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkrest/main.go) | 部分對齊 | Go 版保留雙入口，不用單一 mode switch |
-| `RouterNetworkUseCase` | [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_network_use_case.go) | 已對齊主線 | 已包含 `AddNetworkToRouter(...)` 與 `GetRouter(...)` |
-| `RouterNetworkInputPort` | [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/input/router_network_input_port.go) | 已對齊主線 | 已新增 notify output port，且 event 在成功後才送 |
-| `RouterNetworkOutputPort` | [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/output/router_network_output_port.go) | 已有 | Go 版額外回 `error` |
-| `NotifyEventOutputPort` | [notify_event_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/output/notify_event_output_port.go) | 已有 | Go 版收斂成只暴露 `SendEvent(event string) error` |
-| `RouterManageNetworkAdapter` | [base_router_network_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/base_router_network_adapter.go) | Go 版對應 | Go 版仍用 base adapter struct 收斂 request parsing |
-| `RouterNetworkCLIAdapter` | [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/stdin/router_network_cli_adapter.go) | 已有 | 已改成 stdin-driven flow，語意接近 Java `Scanner` |
-| `RouterNetworkRestAdapter` | [router_network_rest_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/rest/router_network_rest_adapter.go) | 已有 | Go 版用 `net/http` handler，而不是讓 adapter 直接持有 server |
-| `NotifyEventWebSocketAdapter` | [notify_event_websocket_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/websocket/notify_event_websocket_adapter.go), [notify_event_websocket_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/websocket/notify_event_websocket_adapter.go) | Go 版替代 | input adapter 專管 connection，output adapter 實作 notification port |
-| `RouterNetworkFileAdapter` | [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/router_network_file_adapter.go) | 已有 | Chapter 04 基線可直接延用 |
-| `RouterNetworkH2Adapter` | [router_network_sqlite_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/sqlite/router_network_sqlite_adapter.go) | Go 版替代 | 以 SQLite adapter 對應第二種 persistence adapter |
+| `App` | [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkcli/main.go), [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkrest/main.go) | 部分對齊 | Go 版保留雙入口，不用單一 mode switch |
+| `RouterNetworkUseCase` | [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/usecases/router_network_use_case.go) | 已對齊主線 | 已包含 `AddNetworkToRouter(...)` 與 `GetRouter(...)` |
+| `RouterNetworkInputPort` | [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/input/router_network_input_port.go) | 已對齊主線 | 已新增 notify output port，且 event 在成功後才送 |
+| `RouterNetworkOutputPort` | [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/output/router_network_output_port.go) | 已有 | Go 版額外回 `error` |
+| `NotifyEventOutputPort` | [notify_event_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/output/notify_event_output_port.go) | 已有 | Go 版收斂成只暴露 `SendEvent(event string) error` |
+| `RouterManageNetworkAdapter` | [base_router_network_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/base_router_network_adapter.go) | Go 版對應 | Go 版仍用 base adapter struct 收斂 request parsing |
+| `RouterNetworkCLIAdapter` | [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/stdin/router_network_cli_adapter.go) | 已有 | 已改成 stdin-driven flow，語意接近 Java `Scanner` |
+| `RouterNetworkRestAdapter` | [router_network_rest_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/rest/router_network_rest_adapter.go) | 已有 | Go 版用 `net/http` handler，而不是讓 adapter 直接持有 server |
+| `NotifyEventWebSocketAdapter` | [notify_event_websocket_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/websocket/notify_event_websocket_adapter.go), [notify_event_websocket_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/websocket/notify_event_websocket_adapter.go) | Go 版替代 | input adapter 專管 connection，output adapter 實作 notification port |
+| `RouterNetworkFileAdapter` | [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_network_file_adapter.go) | 已有 | Chapter 04 基線可直接延用 |
+| `RouterNetworkH2Adapter` | [router_network_sqlite_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/sqlite/router_network_sqlite_adapter.go) | Go 版替代 | 以 SQLite adapter 對應第二種 persistence adapter |
 | `NotifyEventKafkaAdapter` | 規劃中 | 待補齊 | 下一步會補 `output/kafka`，並讓 `networkrest` 預設走 Kafka notification flow |
-| `RouterJsonFileMapper` | [router_json_file_mapper.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/mappers/router_json_file_mapper.go) | 已有 | file mapper 可直接沿用 |
-| `RouterH2Mapper` | [router_sqlite_mapper.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/sqlite/mappers/router_sqlite_mapper.go) | Go 版替代 | sqlite mapper 已存在 |
+| `RouterJsonFileMapper` | [router_json_file_mapper.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/mappers/router_json_file_mapper.go) | 已有 | file mapper 可直接沿用 |
+| `RouterH2Mapper` | [router_sqlite_mapper.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/sqlite/mappers/router_sqlite_mapper.go) | Go 版替代 | sqlite mapper 已存在 |
 
 ## 已一致的部分
 
@@ -132,8 +132,8 @@ Chapter 05 的 Java `App.java` 已經把主線寫得很清楚：
 
 1. Go 版仍保留雙入口
    Java Chapter 05 用單一 `App.java` 以 mode 切換 `cli/rest`。Go 版則延續 Chapter 04 的雙入口：
-   - [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go)
-   - [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkrest/main.go)
+   - [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkcli/main.go)
+   - [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkrest/main.go)
 
 2. `routercli` 仍保留在舊的 `RouterViewUseCase`
    這是刻意保留的早期章節基線。Chapter 05 的主線 read path 會回到 `RouterNetworkUseCase.GetRouter(...)`，但暫不切 CLI wiring。
@@ -147,13 +147,13 @@ Chapter 05 的 Java `App.java` 已經把主線寫得很清楚：
 
 Chapter 05 若要往下做，現在已有的可重用基礎包括：
 
-- [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_network_use_case.go)
-- [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/input/router_network_input_port.go)
-- [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/output/router_network_output_port.go)
-- [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/stdin/router_network_cli_adapter.go)
-- [router_network_rest_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/rest/router_network_rest_adapter.go)
-- [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/router_network_file_adapter.go)
-- [router_network_sqlite_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/sqlite/router_network_sqlite_adapter.go)
+- [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/usecases/router_network_use_case.go)
+- [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/input/router_network_input_port.go)
+- [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/output/router_network_output_port.go)
+- [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/stdin/router_network_cli_adapter.go)
+- [router_network_rest_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/rest/router_network_rest_adapter.go)
+- [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_network_file_adapter.go)
+- [router_network_sqlite_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/sqlite/router_network_sqlite_adapter.go)
 
 真正新的工作會集中在：
 
@@ -232,7 +232,7 @@ docker compose up -d
 2. 啟動 `networkrest`
 
 ```bash
-cd davivieira
+cd topologyinventory
 go run ./cmd/networkrest
 ```
 
@@ -257,14 +257,14 @@ curl -X POST "http://localhost:8080/network/add?routerId=ca23800e-9b5a-11eb-a8b3
 如果你要驗 direct websocket fallback，可以在啟動 `networkrest` 前指定：
 
 ```bash
-cd davivieira
+cd topologyinventory
 NOTIFY_EVENT_ADAPTER=websocket go run ./cmd/networkrest
 ```
 
 如果你要指定 broker 或 topic，也可以覆蓋預設值：
 
 ```bash
-cd davivieira
+cd topologyinventory
 KAFKA_BROKERS=localhost:9094 KAFKA_TOPIC=router-network-events go run ./cmd/networkrest
 ```
 

@@ -176,8 +176,8 @@ Go 版不直接照搬 Java abstract class，而是改成 base adapter struct。
 
 新增：
 
-- `davivieira/data/inventory.json`
-- `davivieira/data/inventory.example.json`
+- `topologyinventory/data/inventory.json`
+- `topologyinventory/data/inventory.example.json`
 
 用途：
 
@@ -280,7 +280,7 @@ Go 版的 CLI adapter 會以 stdin-driven 方式實作：
 
 最低驗證：
 
-- `cd davivieira && go test ./...`
+- `cd topologyinventory && go test ./...`
 
 Chapter 04 需要新增的測試：
 

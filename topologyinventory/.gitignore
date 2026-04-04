@@ -1,0 +1,4 @@
+/bin/
+/.gocache/
+/data/inventory.json
+/data/sqlite.db

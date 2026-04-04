@@ -13,10 +13,10 @@
 ### Task 1: Rewrite tests to define chapter-accurate behavior
 
 **Files:**
-- Modify: `davivieira/internal/domain/router_test.go`
-- Modify: `davivieira/internal/application/usecases/add_router_test.go`
-- Modify: `davivieira/internal/framework/adapters/input/cli_test.go`
-- Modify: `davivieira/internal/framework/adapters/output/router_repository_test.go`
+- Modify: `topologyinventory/internal/domain/router_test.go`
+- Modify: `topologyinventory/internal/application/usecases/add_router_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/cli_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/router_repository_test.go`
 
 **Step 1: Write failing tests for router viewing**
 
@@ -30,10 +30,10 @@ Expected: FAIL because the implementation still creates routers instead of viewi
 ### Task 2: Implement domain and ports for router viewing
 
 **Files:**
-- Modify: `davivieira/internal/domain/router.go`
-- Modify: `davivieira/internal/application/ports/input/router_view_use_case.go`
-- Create: `davivieira/internal/application/ports/output/router_view_output_port.go`
-- Delete: `davivieira/internal/application/ports/output/router_repository.go`
+- Modify: `topologyinventory/internal/domain/router.go`
+- Modify: `topologyinventory/internal/application/ports/input/router_view_use_case.go`
+- Create: `topologyinventory/internal/application/ports/output/router_view_output_port.go`
+- Delete: `topologyinventory/internal/application/ports/output/router_repository.go`
 
 **Step 1: Add domain filtering support**
 
@@ -51,10 +51,10 @@ Expected: FAIL only where use case and adapters are still stale.
 ### Task 3: Implement use case and adapters
 
 **Files:**
-- Modify: `davivieira/internal/application/usecases/router_view_use_case.go`
-- Modify: `davivieira/internal/framework/adapters/input/cli.go`
-- Create: `davivieira/internal/framework/adapters/output/router_view_file_adapter.go`
-- Delete: `davivieira/internal/framework/adapters/output/router_repository.go`
+- Modify: `topologyinventory/internal/application/usecases/router_view_use_case.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/cli.go`
+- Create: `topologyinventory/internal/framework/adapters/output/router_view_file_adapter.go`
+- Delete: `topologyinventory/internal/framework/adapters/output/router_repository.go`
 
 **Step 1: Implement router view use case**
 
@@ -72,10 +72,10 @@ Expected: PASS
 ### Task 4: Update the executable and docs
 
 **Files:**
-- Modify: `davivieira/cmd/routercli/main.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
 - Modify: `docs/chapter-01.md`
-- Delete: `davivieira/internal/application/usecases/add_router_test.go`
-- Delete: `davivieira/internal/framework/adapters/output/router_repository_test.go`
+- Delete: `topologyinventory/internal/application/usecases/add_router_test.go`
+- Delete: `topologyinventory/internal/framework/adapters/output/router_repository_test.go`
 
 **Step 1: Update main**
 

@@ -13,10 +13,10 @@
 ### Task 1: Update tests and documentation to the new names
 
 **Files:**
-- Modify: `davivieira/internal/domain/router_test.go`
-- Modify: `davivieira/internal/application/usecases/add_router_test.go`
-- Modify: `davivieira/internal/framework/adapters/input/cli_test.go`
-- Modify: `davivieira/internal/framework/adapters/output/router_repository_test.go`
+- Modify: `topologyinventory/internal/domain/router_test.go`
+- Modify: `topologyinventory/internal/application/usecases/add_router_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/cli_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/router_repository_test.go`
 - Modify: `docs/chapter-01.md`
 
 **Step 1: Write the failing test changes**
@@ -31,10 +31,10 @@ Expected: FAIL because the implementation still uses the old field names.
 ### Task 2: Rename the domain model and dependent contracts
 
 **Files:**
-- Modify: `davivieira/internal/domain/router.go`
-- Modify: `davivieira/internal/application/ports/input/add_router.go`
-- Modify: `davivieira/internal/application/ports/output/router_repository.go`
-- Modify: `davivieira/internal/application/usecases/add_router.go`
+- Modify: `topologyinventory/internal/domain/router.go`
+- Modify: `topologyinventory/internal/application/ports/input/add_router.go`
+- Modify: `topologyinventory/internal/application/ports/output/router_repository.go`
+- Modify: `topologyinventory/internal/application/usecases/add_router.go`
 
 **Step 1: Update the domain model**
 
@@ -52,9 +52,9 @@ Expected: PASS for domain and use-case tests.
 ### Task 3: Rename adapters and entrypoint usage
 
 **Files:**
-- Modify: `davivieira/internal/framework/adapters/input/cli.go`
-- Modify: `davivieira/internal/framework/adapters/output/router_repository.go`
-- Modify: `davivieira/cmd/routercli/main.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/cli.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/router_repository.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
 
 **Step 1: Update adapters**
 

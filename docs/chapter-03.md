@@ -34,7 +34,7 @@ Chapter 03 在 Go 版中的技術需求可以整理成：
 
 目前 Go 專案對應檔案：
 
-- [router_view_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_view_use_case.go)
+- [router_view_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/usecases/router_view_use_case.go)
 
 目前定義是：
 
@@ -68,7 +68,7 @@ Go 版目前的差異只有兩點：
 
 目前 Go 專案對應檔案：
 
-- [router_view_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/input/router_view_input_port.go)
+- [router_view_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/input/router_view_input_port.go)
 
 目前結構：
 
@@ -100,7 +100,7 @@ output port 描述的是 application 對外部資料來源的需求，而不是�
 
 目前 Go 專案對應檔案：
 
-- [router_view_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/output/router_view_output_port.go)
+- [router_view_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/output/router_view_output_port.go)
 
 目前定義：
 
@@ -134,7 +134,7 @@ Chapter 03 雖然主軸是 application hexagon，但仍需要一個最小可運�
 
 目前 Go 專案的 input adapter 是：
 
-- [router_view_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/stdin/router_view_cli_adapter.go)
+- [router_view_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/stdin/router_view_cli_adapter.go)
 
 它的責任是：
 
@@ -153,7 +153,7 @@ Chapter 03 雖然主軸是 application hexagon，但仍需要一個最小可運�
 
 目前 Go 專案的 output adapter 是：
 
-- [router_view_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/router_view_file_adapter.go)
+- [router_view_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter.go)
 
 它的責任是：
 
@@ -173,7 +173,7 @@ Chapter 03 的另一個重點，是把 wiring 放回應該放的位置，也就�
 
 目前 Go 專案的組裝在：
 
-- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go)
+- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkcli/main.go)
 
 目前 wiring 流程是：
 
@@ -202,7 +202,7 @@ Chapter 03 的另一個重點，是把 wiring 放回應該放的位置，也就�
 
 已確認存在的 Java classes 包括：
 
-- `dev.davivieira.App`
+- `dev.topologyinventory.App`
 - `application.usecases.RouterViewUseCase`
 - `application.usecases.RouterNetworkUseCase`
 - `application.ports.input.RouterViewInputPort`
@@ -229,20 +229,20 @@ Chapter 03 的另一個重點，是把 wiring 放回應該放的位置，也就�
 
 | Java class | 目前 Go 對應 | 狀態 | 備註 |
 | --- | --- | --- | --- |
-| `App` | [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go) | 已有 | Go 版目前以 `networkcli` 展示 router network 主流程 |
-| `RouterViewUseCase` | [router_view_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_view_use_case.go) | 已有 | 主責任一致 |
-| `RouterNetworkUseCase` | [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_network_use_case.go) | 已有 | add-network 行為邊界已建立 |
-| `RouterViewInputPort` | [router_view_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/input/router_view_input_port.go) | 已有 | 主責任一致 |
-| `RouterNetworkInputPort` | [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/input/router_network_input_port.go) | 已有 | add-network orchestration 已建立 |
-| `RouterViewOutputPort` | [router_view_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/output/router_view_output_port.go) | 已有 | Go 版額外回傳 `error` |
-| `RouterNetworkOutputPort` | [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/output/router_network_output_port.go) | 已有 | fetch-by-id / save 邊界已建立 |
-| `RouterNetworkCLIAdapter` | [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/stdin/router_network_cli_adapter.go) | 已有 | 以四參數方式轉換 raw input |
-| `RouterViewFileAdapter` | [router_view_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/router_view_file_adapter.go) | 部分對齊 | Go 版目前用 seeded data，不是真讀 `routers.txt` |
-| `RouterNetworkFileAdapter` | [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/router_network_file_adapter.go) | 已有 | 採獨立 in-memory sample store |
-| `Router` | [router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/domain/entity/router.go) | 已有 | 已對齊大部分責任 |
-| `Switch` | [switch.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/domain/entity/switch.go) | 已有 | 已對齊大部分責任 |
-| `RouterSearch` | [router_search.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/domain/service/router_search.go) | 已有 | Go 版採注入用法 |
-| `RouterType` | [router_type.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/domain/valueobject/router_type.go) | 已有 | typed string 版本 |
+| `App` | [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkcli/main.go) | 已有 | Go 版目前以 `networkcli` 展示 router network 主流程 |
+| `RouterViewUseCase` | [router_view_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/usecases/router_view_use_case.go) | 已有 | 主責任一致 |
+| `RouterNetworkUseCase` | [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/usecases/router_network_use_case.go) | 已有 | add-network 行為邊界已建立 |
+| `RouterViewInputPort` | [router_view_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/input/router_view_input_port.go) | 已有 | 主責任一致 |
+| `RouterNetworkInputPort` | [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/input/router_network_input_port.go) | 已有 | add-network orchestration 已建立 |
+| `RouterViewOutputPort` | [router_view_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/output/router_view_output_port.go) | 已有 | Go 版額外回傳 `error` |
+| `RouterNetworkOutputPort` | [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/output/router_network_output_port.go) | 已有 | fetch-by-id / save 邊界已建立 |
+| `RouterNetworkCLIAdapter` | [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/stdin/router_network_cli_adapter.go) | 已有 | 以四參數方式轉換 raw input |
+| `RouterViewFileAdapter` | [router_view_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter.go) | 部分對齊 | Go 版目前用 seeded data，不是真讀 `routers.txt` |
+| `RouterNetworkFileAdapter` | [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_network_file_adapter.go) | 已有 | 採獨立 in-memory sample store |
+| `Router` | [router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/router.go) | 已有 | 已對齊大部分責任 |
+| `Switch` | [switch.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/switch.go) | 已有 | 已對齊大部分責任 |
+| `RouterSearch` | [router_search.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/service/router_search.go) | 已有 | Go 版採注入用法 |
+| `RouterType` | [router_type.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/valueobject/router_type.go) | 已有 | typed string 版本 |
 
 ## 已一致的部分
 
@@ -275,8 +275,8 @@ Go 版目前的落地方式是：
 - `RouterNetworkOutputPort` 提供 `FetchRouterByID` 與 `SaveRouter`
 - `RouterNetworkCLIAdapter` 負責把 raw string 轉成 `RouterID`、`IP`、`Network`
 - `RouterNetworkFileAdapter` 在 Chapter 03 保留 `file` 命名，但實作上採 in-memory sample store，不急著做真實 file write
-- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go) 作為 Chapter 03 主入口
-- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/routercli/main.go) 保留 `RouterView` 基線
+- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkcli/main.go) 作為 Chapter 03 主入口
+- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/routercli/main.go) 保留 `RouterView` 基線
 
 這樣做的好處是：
 

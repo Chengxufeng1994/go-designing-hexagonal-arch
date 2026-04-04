@@ -13,7 +13,7 @@
 ### Task 1: Create the chapter document
 
 **Files:**
-- Create: `davivieira/docs/chapter-01.md`
+- Create: `topologyinventory/docs/chapter-01.md`
 
 **Step 1: Write the document skeleton**
 
@@ -26,10 +26,10 @@ Check that the text explains the book concept first, then the Go translation.
 ### Task 2: Add core domain and ports with tests
 
 **Files:**
-- Create: `davivieira/internal/core/customer.go`
-- Create: `davivieira/internal/core/register_customer.go`
-- Create: `davivieira/internal/core/register_customer_test.go`
-- Create: `davivieira/internal/ports/customer_repository.go`
+- Create: `topologyinventory/internal/core/customer.go`
+- Create: `topologyinventory/internal/core/register_customer.go`
+- Create: `topologyinventory/internal/core/register_customer_test.go`
+- Create: `topologyinventory/internal/ports/customer_repository.go`
 
 **Step 1: Write the failing test**
 
@@ -52,8 +52,8 @@ Expected: PASS for the core package tests.
 ### Task 3: Add the outbound adapter with tests
 
 **Files:**
-- Create: `davivieira/internal/adapters/out/memory/customer_repository.go`
-- Create: `davivieira/internal/adapters/out/memory/customer_repository_test.go`
+- Create: `topologyinventory/internal/adapters/out/memory/customer_repository.go`
+- Create: `topologyinventory/internal/adapters/out/memory/customer_repository_test.go`
 
 **Step 1: Write the failing test**
 
@@ -76,7 +76,7 @@ Expected: PASS for the adapter tests.
 ### Task 4: Add the executable composition layer
 
 **Files:**
-- Create: `davivieira/cmd/routercli/main.go`
+- Create: `topologyinventory/cmd/routercli/main.go`
 
 **Step 1: Write the minimal entrypoint**
 

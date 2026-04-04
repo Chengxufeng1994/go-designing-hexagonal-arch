@@ -13,7 +13,7 @@
 ### Task 1: Update chapter documentation
 
 **Files:**
-- Modify: `davivieira/chapter-01.md`
+- Modify: `topologyinventory/chapter-01.md`
 
 **Step 1: Rewrite the document structure**
 
@@ -26,13 +26,13 @@ Check that all paths in the document match the new package layout.
 ### Task 2: Add failing tests for the new structure
 
 **Files:**
-- Modify: `davivieira/application/add_router_test.go`
-- Modify: `davivieira/framework/router_repository_test.go`
-- Create: `davivieira/internal/domain/router_test.go`
+- Modify: `topologyinventory/application/add_router_test.go`
+- Modify: `topologyinventory/framework/router_repository_test.go`
+- Create: `topologyinventory/internal/domain/router_test.go`
 
 **Step 1: Point tests at the internal layout**
 
-Update test imports so they expect `davivieira/internal/application`, `davivieira/internal/domain`, and `davivieira/internal/framework`.
+Update test imports so they expect `topologyinventory/internal/application`, `topologyinventory/internal/domain`, and `topologyinventory/internal/framework`.
 
 **Step 2: Run test to verify it fails**
 
@@ -42,9 +42,9 @@ Expected: FAIL because the new internal packages do not exist yet.
 ### Task 3: Implement the new chapter 01 packages
 
 **Files:**
-- Create: `davivieira/internal/domain/router.go`
-- Create: `davivieira/internal/application/add_router.go`
-- Create: `davivieira/internal/framework/router_repository.go`
+- Create: `topologyinventory/internal/domain/router.go`
+- Create: `topologyinventory/internal/application/add_router.go`
+- Create: `topologyinventory/internal/framework/router_repository.go`
 
 **Step 1: Write the minimal domain**
 
@@ -66,7 +66,7 @@ Expected: PASS for the new chapter 01 packages.
 ### Task 4: Update the executable entrypoint
 
 **Files:**
-- Modify: `davivieira/cmd/routercli/main.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
 
 **Step 1: Rewire main**
 
@@ -80,14 +80,14 @@ Expected: successful output for a sample router.
 ### Task 5: Remove the old experimental structure
 
 **Files:**
-- Delete: `davivieira/application/add_router_test.go`
-- Delete: `davivieira/framework/router_repository_test.go`
-- Delete: `davivieira/internal/adapters/out/memory/customer_repository.go`
-- Delete: `davivieira/internal/adapters/out/memory/customer_repository_test.go`
-- Delete: `davivieira/internal/core/customer.go`
-- Delete: `davivieira/internal/core/register_customer.go`
-- Delete: `davivieira/internal/core/register_customer_test.go`
-- Delete: `davivieira/internal/ports/customer_repository.go`
+- Delete: `topologyinventory/application/add_router_test.go`
+- Delete: `topologyinventory/framework/router_repository_test.go`
+- Delete: `topologyinventory/internal/adapters/out/memory/customer_repository.go`
+- Delete: `topologyinventory/internal/adapters/out/memory/customer_repository_test.go`
+- Delete: `topologyinventory/internal/core/customer.go`
+- Delete: `topologyinventory/internal/core/register_customer.go`
+- Delete: `topologyinventory/internal/core/register_customer_test.go`
+- Delete: `topologyinventory/internal/ports/customer_repository.go`
 
 **Step 1: Remove the superseded files**
 

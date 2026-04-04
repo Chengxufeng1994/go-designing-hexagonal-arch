@@ -13,11 +13,11 @@
 ### Task 1: Add failing tests for the new value objects and entity
 
 **Files:**
-- Create: `davivieira/internal/domain/entity/switch_test.go`
-- Create: `davivieira/internal/domain/valueobject/ip_test.go`
-- Create: `davivieira/internal/domain/valueobject/network_test.go`
-- Create: `davivieira/internal/domain/valueobject/switch_id_test.go`
-- Create: `davivieira/internal/domain/valueobject/switch_type_test.go`
+- Create: `topologyinventory/internal/domain/entity/switch_test.go`
+- Create: `topologyinventory/internal/domain/valueobject/ip_test.go`
+- Create: `topologyinventory/internal/domain/valueobject/network_test.go`
+- Create: `topologyinventory/internal/domain/valueobject/switch_id_test.go`
+- Create: `topologyinventory/internal/domain/valueobject/switch_type_test.go`
 
 **Step 1: Write the failing tests**
 
@@ -31,10 +31,10 @@ Expected: FAIL because the new types do not exist yet.
 ### Task 2: Implement the new value objects
 
 **Files:**
-- Create: `davivieira/internal/domain/valueobject/switch_id.go`
-- Create: `davivieira/internal/domain/valueobject/switch_type.go`
-- Create: `davivieira/internal/domain/valueobject/ip.go`
-- Create: `davivieira/internal/domain/valueobject/network.go`
+- Create: `topologyinventory/internal/domain/valueobject/switch_id.go`
+- Create: `topologyinventory/internal/domain/valueobject/switch_type.go`
+- Create: `topologyinventory/internal/domain/valueobject/ip.go`
+- Create: `topologyinventory/internal/domain/valueobject/network.go`
 
 **Step 1: Add constructors and accessors**
 
@@ -48,8 +48,8 @@ Expected: PASS for value object tests.
 ### Task 3: Implement the Switch entity
 
 **Files:**
-- Create: `davivieira/internal/domain/entity/switch.go`
-- Modify: `davivieira/internal/domain/entity/router.go`
+- Create: `topologyinventory/internal/domain/entity/switch.go`
+- Modify: `topologyinventory/internal/domain/entity/router.go`
 
 **Step 1: Add the entity**
 

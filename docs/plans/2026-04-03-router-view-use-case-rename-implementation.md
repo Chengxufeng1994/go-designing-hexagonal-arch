@@ -13,8 +13,8 @@
 ### Task 1: Update tests and documentation to target the new names
 
 **Files:**
-- Modify: `davivieira/internal/application/usecases/add_router_test.go`
-- Modify: `davivieira/internal/framework/adapters/input/cli_test.go`
+- Modify: `topologyinventory/internal/application/usecases/add_router_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/cli_test.go`
 - Modify: `docs/chapter-01.md`
 
 **Step 1: Write the failing test changes**
@@ -29,10 +29,10 @@ Expected: FAIL because the implementation still uses the old names.
 ### Task 2: Rename the input port and use case implementation
 
 **Files:**
-- Create: `davivieira/internal/application/ports/input/router_view_use_case.go`
-- Create: `davivieira/internal/application/usecases/router_view_use_case.go`
-- Delete: `davivieira/internal/application/ports/input/add_router.go`
-- Delete: `davivieira/internal/application/usecases/add_router.go`
+- Create: `topologyinventory/internal/application/ports/input/router_view_use_case.go`
+- Create: `topologyinventory/internal/application/usecases/router_view_use_case.go`
+- Delete: `topologyinventory/internal/application/ports/input/add_router.go`
+- Delete: `topologyinventory/internal/application/usecases/add_router.go`
 
 **Step 1: Implement the renamed input port**
 
@@ -50,8 +50,8 @@ Expected: PASS for use-case tests.
 ### Task 3: Rename adapter wiring and entrypoint usage
 
 **Files:**
-- Modify: `davivieira/internal/framework/adapters/input/cli.go`
-- Modify: `davivieira/cmd/routercli/main.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/cli.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
 
 **Step 1: Update adapter dependency names**
 

@@ -13,8 +13,8 @@
 ### Task 1: Update tests for the desired entity and value object behavior
 
 **Files:**
-- Modify: `davivieira/internal/domain/entity/switch_test.go`
-- Modify: `davivieira/internal/domain/valueobject/switch_type_test.go`
+- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/switch_type_test.go`
 
 **Step 1: Write the failing tests**
 
@@ -28,8 +28,8 @@ Expected: FAIL because the entity and value object do not yet satisfy the tighte
 ### Task 2: Implement the minimal model changes
 
 **Files:**
-- Modify: `davivieira/internal/domain/entity/switch.go`
-- Modify: `davivieira/internal/domain/valueobject/switch_type.go`
+- Modify: `topologyinventory/internal/domain/entity/switch.go`
+- Modify: `topologyinventory/internal/domain/valueobject/switch_type.go`
 
 **Step 1: Tighten the entity boundary**
 

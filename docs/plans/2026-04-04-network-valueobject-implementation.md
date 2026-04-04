@@ -13,9 +13,9 @@
 ### Task 1: Update tests and constructor call sites
 
 **Files:**
-- Modify: `davivieira/internal/domain/valueobject/network_test.go`
-- Modify: `davivieira/internal/domain/entity/switch_test.go`
-- Modify: `davivieira/internal/domain/entity/router_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/network_test.go`
+- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/entity/router_test.go`
 
 **Step 1: Write the failing tests**
 
@@ -29,7 +29,7 @@ Expected: FAIL because `Network` still accepts a single string.
 ### Task 2: Implement the new value object
 
 **Files:**
-- Modify: `davivieira/internal/domain/valueobject/network.go`
+- Modify: `topologyinventory/internal/domain/valueobject/network.go`
 
 **Step 1: Replace the string-only implementation**
 

@@ -50,7 +50,7 @@ Chapter 04 的 Java `App.java` 已經很明確地展示這章在做什麼：
 
 已確認存在的 Java classes 包括：
 
-- `dev.davivieira.App`
+- `dev.topologyinventory.App`
 - `application.usecases.RouterNetworkUseCase`
 - `application.ports.input.RouterNetworkInputPort`
 - `application.ports.output.RouterNetworkOutputPort`
@@ -79,22 +79,22 @@ Chapter 04 的 Java `App.java` 已經很明確地展示這章在做什麼：
 
 | Java class | 目前 Go 對應 | 狀態 | 備註 |
 | --- | --- | --- | --- |
-| `App` | [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go), [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkrest/main.go) | Go 版對應 | Go 版以雙入口清楚表達 `cli -> file` 與 `rest -> sqlite` |
-| `RouterNetworkUseCase` | [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_network_use_case.go) | 已有 | 主責任一致 |
-| `RouterNetworkInputPort` | [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/input/router_network_input_port.go) | 已有 | orchestration 已建立 |
-| `RouterNetworkOutputPort` | [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/output/router_network_output_port.go) | 已有 | Go 版額外回 `error` |
-| `RouterNetworkAdapter` | [base_router_network_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/base_router_network_adapter.go) | Go 版對應 | 以 base adapter struct 取代 Java abstract base，CLI / REST 透過 embedding 共用實作 |
-| `RouterNetworkCLIAdapter` | [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/stdin/router_network_cli_adapter.go) | 部分對齊 | Go 版以 `HandleAddNetwork(reader, writer)` 從 stdin 逐步讀取輸入，語意更接近 Java 版的 `Scanner` flow |
-| `RouterNetworkRestAdapter` | [router_network_rest_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/rest/router_network_rest_adapter.go) | 已有 | Go 版用 `net/http` 暴露 `HandleAddNetwork(w, r)` |
-| `RouterNetworkFileAdapter` | [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/router_network_file_adapter.go) | 已有 | Go 版現在讀寫 [inventory.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/data/inventory.json)，並以 singleton 建立 |
-| `RouterJson` | [router_json.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/json/router_json.go) | 已有 | Go 版以 JSON DTO 表達 persistence shape |
-| `NetworkJson` | [network_json.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/json/network_json.go) | 已有 | Go 版以 JSON DTO 表達 persistence shape |
-| `RouterJsonFileMapper` | [router_json_file_mapper.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/mappers/router_json_file_mapper.go) | 已有 | domain <-> JSON mapper 已建立 |
-| `RouterNetworkH2Adapter` | [router_network_sqlite_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/sqlite/router_network_sqlite_adapter.go) | Go 版替代 | 以 SQLite adapter 對應 Java 的第二種 persistence adapter |
-| `RouterData` | [router_record.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/sqlite/data/router_record.go) | Go 版替代 | 以 SQLite record 取代 H2/JPA entity |
-| `SwitchData` | [switch_record.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/sqlite/data/switch_record.go) | Go 版替代 | 以 SQLite record 取代 H2/JPA entity |
-| `NetworkData` | [network_record.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/sqlite/data/network_record.go) | Go 版替代 | 以 SQLite record 取代 H2/JPA entity |
-| `RouterH2Mapper` | [router_sqlite_mapper.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/sqlite/mappers/router_sqlite_mapper.go) | Go 版替代 | 以 `RouterSQLiteMapper` 對應 Java 的 H2 mapper |
+| `App` | [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkcli/main.go), [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkrest/main.go) | Go 版對應 | Go 版以雙入口清楚表達 `cli -> file` 與 `rest -> sqlite` |
+| `RouterNetworkUseCase` | [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/usecases/router_network_use_case.go) | 已有 | 主責任一致 |
+| `RouterNetworkInputPort` | [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/input/router_network_input_port.go) | 已有 | orchestration 已建立 |
+| `RouterNetworkOutputPort` | [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/output/router_network_output_port.go) | 已有 | Go 版額外回 `error` |
+| `RouterNetworkAdapter` | [base_router_network_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/base_router_network_adapter.go) | Go 版對應 | 以 base adapter struct 取代 Java abstract base，CLI / REST 透過 embedding 共用實作 |
+| `RouterNetworkCLIAdapter` | [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/stdin/router_network_cli_adapter.go) | 部分對齊 | Go 版以 `HandleAddNetwork(reader, writer)` 從 stdin 逐步讀取輸入，語意更接近 Java 版的 `Scanner` flow |
+| `RouterNetworkRestAdapter` | [router_network_rest_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/rest/router_network_rest_adapter.go) | 已有 | Go 版用 `net/http` 暴露 `HandleAddNetwork(w, r)` |
+| `RouterNetworkFileAdapter` | [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_network_file_adapter.go) | 已有 | Go 版現在讀寫 [inventory.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/data/inventory.json)，並以 singleton 建立 |
+| `RouterJson` | [router_json.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/json/router_json.go) | 已有 | Go 版以 JSON DTO 表達 persistence shape |
+| `NetworkJson` | [network_json.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/json/network_json.go) | 已有 | Go 版以 JSON DTO 表達 persistence shape |
+| `RouterJsonFileMapper` | [router_json_file_mapper.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/mappers/router_json_file_mapper.go) | 已有 | domain <-> JSON mapper 已建立 |
+| `RouterNetworkH2Adapter` | [router_network_sqlite_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/sqlite/router_network_sqlite_adapter.go) | Go 版替代 | 以 SQLite adapter 對應 Java 的第二種 persistence adapter |
+| `RouterData` | [router_record.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/sqlite/data/router_record.go) | Go 版替代 | 以 SQLite record 取代 H2/JPA entity |
+| `SwitchData` | [switch_record.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/sqlite/data/switch_record.go) | Go 版替代 | 以 SQLite record 取代 H2/JPA entity |
+| `NetworkData` | [network_record.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/sqlite/data/network_record.go) | Go 版替代 | 以 SQLite record 取代 H2/JPA entity |
+| `RouterH2Mapper` | [router_sqlite_mapper.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/sqlite/mappers/router_sqlite_mapper.go) | Go 版替代 | 以 `RouterSQLiteMapper` 對應 Java 的 H2 mapper |
 
 ## 已一致的部分
 
@@ -122,19 +122,19 @@ Chapter 04 的 Java `App.java` 已經很明確地展示這章在做什麼：
    Java 用單一 `App.java` 以 mode 切 adapter；Go 版則用 `cmd/networkcli` 與 `cmd/networkrest` 讓兩條 wiring 更直接。
 
 4. Go 版把 constructor 與資料路徑固定化
-   `networkcli` 固定使用 [inventory.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/data/inventory.json)，`networkrest` 固定使用 [sqlite.db](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/data/sqlite.db)。file adapter 透過 singleton 保持和 `RouterViewFileAdapter` 一致的建立方式，另外保留 [inventory.example.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/data/inventory.example.json) 作為手動恢復基準。
+   `networkcli` 固定使用 [inventory.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/data/inventory.json)，`networkrest` 固定使用 [sqlite.db](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/data/sqlite.db)。file adapter 透過 singleton 保持和 `RouterViewFileAdapter` 一致的建立方式，另外保留 [inventory.example.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/data/inventory.example.json) 作為手動恢復基準。
 
 ## Go 版目前可重用的基礎
 
 目前 Go 專案已經有幾個可直接沿用的基礎：
 
-- [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/usecases/router_network_use_case.go)
-- [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/input/router_network_input_port.go)
-- [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/application/ports/output/router_network_output_port.go)
-- [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/input/stdin/router_network_cli_adapter.go)
-- [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/internal/framework/adapters/output/file/router_network_file_adapter.go)
-- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkcli/main.go)
-- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/cmd/networkrest/main.go)
+- [router_network_use_case.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/usecases/router_network_use_case.go)
+- [router_network_input_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/input/router_network_input_port.go)
+- [router_network_output_port.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/application/ports/output/router_network_output_port.go)
+- [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/stdin/router_network_cli_adapter.go)
+- [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_network_file_adapter.go)
+- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkcli/main.go)
+- [main.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/cmd/networkrest/main.go)
 
 真正新的工作會集中在：
 
@@ -157,7 +157,7 @@ Chapter 04 的 Java `App.java` 已經很明確地展示這章在做什麼：
 - JSON DTO 已補上 `Protocol`、`RouterType`、`SwitchType` 等型別，結構更貼近 Java repo
 - file mapper 保持單一 `RouterJSONFileMapper`，公開方法收斂成 `ToDomain` / `ToJSON`
 - sqlite data 也已補成和 file/json 對稱的型別集合
-- `networkcli` 直接透過 [inventory.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/data/inventory.json) 執行 file adapter
+- `networkcli` 直接透過 [inventory.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/data/inventory.json) 執行 file adapter
 - Chapter 03 的 `RouterNetwork` 主線已可執行
 
 ### 待完成
@@ -171,7 +171,7 @@ Chapter 04 的 Java `App.java` 已經很明確地展示這章在做什麼：
 
 - REST adapter 使用 Go 標準庫 `net/http`
 - 以 `BaseRouterNetworkAdapter` 搭配 embedding 收斂 CLI / REST 共用 request parsing 與 use case 呼叫
-- `RouterNetworkFileAdapter` 改成真正讀寫 [inventory.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/davivieira/data/inventory.json)，並以 singleton 建立
+- `RouterNetworkFileAdapter` 改成真正讀寫 [inventory.json](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/data/inventory.json)，並以 singleton 建立
 - `cli` mode 使用 file adapter，`rest` mode 使用 SQLite adapter
 - framework 層新增 JSON DTO 與 mapper，明確分離 domain 與 persistence shape
 

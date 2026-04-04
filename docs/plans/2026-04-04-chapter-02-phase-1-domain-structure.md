@@ -13,10 +13,10 @@
 ### Task 1: Update tests to reference the chapter 02 domain folders
 
 **Files:**
-- Modify: `davivieira/internal/domain/router_test.go`
-- Modify: `davivieira/internal/application/usecases/router_view_input_port_test.go`
-- Modify: `davivieira/internal/framework/adapters/input/stdin/router_view_cli_adapter_test.go`
-- Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter_test.go`
+- Modify: `topologyinventory/internal/domain/router_test.go`
+- Modify: `topologyinventory/internal/application/usecases/router_view_input_port_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/stdin/router_view_cli_adapter_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter_test.go`
 
 **Step 1: Point tests at the new domain subpackages**
 
@@ -30,15 +30,15 @@ Expected: FAIL because the new folder layout does not exist yet.
 ### Task 2: Create chapter 02 domain folders and move code
 
 **Files:**
-- Create: `davivieira/internal/domain/entity/router.go`
-- Create: `davivieira/internal/domain/valueobject/router_id.go`
-- Create: `davivieira/internal/domain/valueobject/router_type.go`
-- Create: `davivieira/internal/domain/specification/router.go`
-- Create: `davivieira/internal/domain/service/router.go`
-- Create: `davivieira/internal/domain/policy/router.go`
-- Delete: `davivieira/internal/domain/router.go`
-- Delete: `davivieira/internal/domain/router_id.go`
-- Delete: `davivieira/internal/domain/router_type.go`
+- Create: `topologyinventory/internal/domain/entity/router.go`
+- Create: `topologyinventory/internal/domain/valueobject/router_id.go`
+- Create: `topologyinventory/internal/domain/valueobject/router_type.go`
+- Create: `topologyinventory/internal/domain/specification/router.go`
+- Create: `topologyinventory/internal/domain/service/router.go`
+- Create: `topologyinventory/internal/domain/policy/router.go`
+- Delete: `topologyinventory/internal/domain/router.go`
+- Delete: `topologyinventory/internal/domain/router_id.go`
+- Delete: `topologyinventory/internal/domain/router_type.go`
 
 **Step 1: Move entity and value objects**
 
@@ -60,11 +60,11 @@ Expected: FAIL only where application and adapters still reference old package p
 ### Task 3: Update application, adapters, and docs
 
 **Files:**
-- Modify: `davivieira/internal/application/usecases/router_view_use_case.go`
-- Modify: `davivieira/internal/application/ports/input/router_view_input_port.go`
-- Modify: `davivieira/internal/framework/adapters/input/stdin/router_view_cli_adapter.go`
-- Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter.go`
-- Modify: `davivieira/cmd/routercli/main.go`
+- Modify: `topologyinventory/internal/application/usecases/router_view_use_case.go`
+- Modify: `topologyinventory/internal/application/ports/input/router_view_input_port.go`
+- Modify: `topologyinventory/internal/framework/adapters/input/stdin/router_view_cli_adapter.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
 - Modify: `docs/chapter-01.md`
 
 **Step 1: Update imports and type references**

@@ -13,9 +13,9 @@
 ### Task 1: Update documentation and tests to target the final layout
 
 **Files:**
-- Modify: `davivieira/chapter-01.md`
-- Modify: `davivieira/internal/application/add_router_test.go`
-- Modify: `davivieira/internal/framework/router_repository_test.go`
+- Modify: `topologyinventory/chapter-01.md`
+- Modify: `topologyinventory/internal/application/add_router_test.go`
+- Modify: `topologyinventory/internal/framework/router_repository_test.go`
 
 **Step 1: Point the project description to the new package layout**
 
@@ -33,10 +33,10 @@ Expected: FAIL because the final package layout does not exist yet.
 ### Task 2: Implement the application ports and use case
 
 **Files:**
-- Create: `davivieira/internal/application/ports/input/add_router.go`
-- Create: `davivieira/internal/application/ports/output/router_repository.go`
-- Create: `davivieira/internal/application/usecases/add_router.go`
-- Create: `davivieira/internal/application/usecases/add_router_test.go`
+- Create: `topologyinventory/internal/application/ports/input/add_router.go`
+- Create: `topologyinventory/internal/application/ports/output/router_repository.go`
+- Create: `topologyinventory/internal/application/usecases/add_router.go`
+- Create: `topologyinventory/internal/application/usecases/add_router_test.go`
 
 **Step 1: Write the failing test**
 
@@ -59,9 +59,9 @@ Expected: PASS for the use-case package.
 ### Task 3: Implement input and output adapters
 
 **Files:**
-- Create: `davivieira/internal/framework/adapters/input/cli.go`
-- Create: `davivieira/internal/framework/adapters/output/router_repository.go`
-- Create: `davivieira/internal/framework/adapters/output/router_repository_test.go`
+- Create: `topologyinventory/internal/framework/adapters/input/cli.go`
+- Create: `topologyinventory/internal/framework/adapters/output/router_repository.go`
+- Create: `topologyinventory/internal/framework/adapters/output/router_repository_test.go`
 
 **Step 1: Write the failing adapter test**
 
@@ -84,11 +84,11 @@ Expected: PASS for adapter tests.
 ### Task 4: Update entrypoint and remove superseded structure
 
 **Files:**
-- Modify: `davivieira/cmd/routercli/main.go`
-- Delete: `davivieira/internal/application/add_router.go`
-- Delete: `davivieira/internal/application/add_router_test.go`
-- Delete: `davivieira/internal/framework/router_repository.go`
-- Delete: `davivieira/internal/framework/router_repository_test.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
+- Delete: `topologyinventory/internal/application/add_router.go`
+- Delete: `topologyinventory/internal/application/add_router_test.go`
+- Delete: `topologyinventory/internal/framework/router_repository.go`
+- Delete: `topologyinventory/internal/framework/router_repository_test.go`
 
 **Step 1: Rewire main to the final package layout**
 

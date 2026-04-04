@@ -13,16 +13,16 @@
 ### Task 1: Update tests and raw-output call sites
 
 **Files:**
-- Modify: `davivieira/internal/domain/entity/router_test.go`
-- Modify: `davivieira/internal/domain/entity/switch_test.go`
-- Modify: `davivieira/internal/domain/valueobject/network_test.go`
-- Modify: `davivieira/internal/domain/valueobject/router_id_test.go`
-- Modify: `davivieira/internal/domain/valueobject/switch_id_test.go`
-- Modify: `davivieira/internal/domain/valueobject/ip_test.go`
-- Modify: `davivieira/internal/domain/valueobject/switch_type_test.go`
-- Modify: `davivieira/internal/application/usecases/router_view_input_port_test.go`
-- Modify: `davivieira/internal/framework/adapters/output/file/router_view_file_adapter_test.go`
-- Modify: `davivieira/cmd/routercli/main.go`
+- Modify: `topologyinventory/internal/domain/entity/router_test.go`
+- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/network_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/router_id_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/switch_id_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/ip_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/switch_type_test.go`
+- Modify: `topologyinventory/internal/application/usecases/router_view_input_port_test.go`
+- Modify: `topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter_test.go`
+- Modify: `topologyinventory/cmd/routercli/main.go`
 
 **Step 1: Write the failing changes**
 
@@ -36,13 +36,13 @@ Expected: FAIL because the current implementations still use simple string outpu
 ### Task 2: Implement pretty formatting and value accessors
 
 **Files:**
-- Modify: `davivieira/internal/domain/entity/router.go`
-- Modify: `davivieira/internal/domain/entity/switch.go`
-- Modify: `davivieira/internal/domain/valueobject/router_id.go`
-- Modify: `davivieira/internal/domain/valueobject/switch_id.go`
-- Modify: `davivieira/internal/domain/valueobject/ip.go`
-- Modify: `davivieira/internal/domain/valueobject/switch_type.go`
-- Modify: `davivieira/internal/domain/valueobject/network.go`
+- Modify: `topologyinventory/internal/domain/entity/router.go`
+- Modify: `topologyinventory/internal/domain/entity/switch.go`
+- Modify: `topologyinventory/internal/domain/valueobject/router_id.go`
+- Modify: `topologyinventory/internal/domain/valueobject/switch_id.go`
+- Modify: `topologyinventory/internal/domain/valueobject/ip.go`
+- Modify: `topologyinventory/internal/domain/valueobject/switch_type.go`
+- Modify: `topologyinventory/internal/domain/valueobject/network.go`
 
 **Step 1: Add `Value()` where needed**
 

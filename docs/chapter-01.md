@@ -95,7 +95,7 @@ Chapter 01 介紹六角架構最核心的承諾：business logic 不應該依賴
 go-designning-hexagonal-arch/
 ├── docs/chapter-01.md
 ├── docs/chapter-02.md
-└── davivieira
+└── topologyinventory
     ├── cmd/routercli
     └── internal
         ├── application
@@ -172,20 +172,20 @@ Chapter 01 的任務，是先把整個系統未來的邊界畫清楚。在這個
 ## 執行
 
 ```bash
-cd davivieira
+cd topologyinventory
 go run ./cmd/routercli
 ```
 
 如果本地 sandbox 阻擋了 Go 預設 build cache，可以改用：
 
 ```bash
-cd davivieira
+cd topologyinventory
 GOCACHE=$(pwd)/.gocache go run ./cmd/routercli
 ```
 
 ## 測試
 
 ```bash
-cd davivieira
+cd topologyinventory
 go test ./...
 ```

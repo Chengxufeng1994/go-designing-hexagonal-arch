@@ -13,9 +13,9 @@
 ### Task 1: Update tests for inferred protocol behavior
 
 **Files:**
-- Modify: `davivieira/internal/domain/valueobject/ip_test.go`
-- Modify: `davivieira/internal/domain/valueobject/network_test.go`
-- Modify: `davivieira/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/ip_test.go`
+- Modify: `topologyinventory/internal/domain/valueobject/network_test.go`
+- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
 
 **Step 1: Write the failing tests**
 
@@ -29,8 +29,8 @@ Expected: FAIL because `IP` still stores only a raw string.
 ### Task 2: Implement the new IP shape
 
 **Files:**
-- Modify: `davivieira/internal/domain/valueobject/ip.go`
-- Modify: `davivieira/internal/domain/valueobject/protocol.go`
+- Modify: `topologyinventory/internal/domain/valueobject/ip.go`
+- Modify: `topologyinventory/internal/domain/valueobject/protocol.go`
 
 **Step 1: Store inferred protocol**
 
