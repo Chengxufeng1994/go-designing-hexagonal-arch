@@ -15,10 +15,10 @@ func TestRouterViewFileAdapter(t *testing.T) {
 		wantSecondType string
 	}{
 		{
-			name:           "fetch routers returns seed data",
+			name:           "fetch routers returns routers from testdata",
 			wantLen:        3,
-			wantFirstID:    "11111111-1111-1111-1111-111111111111",
-			wantSecondType: "CORE",
+			wantFirstID:    "ca23800e-9b5a-11eb-a8b3-0242ac130003",
+			wantSecondType: "EDGE",
 		},
 	}
 
@@ -49,5 +49,14 @@ func TestRouterViewFileAdapter(t *testing.T) {
 				)
 			}
 		})
+	}
+}
+
+func TestRouterViewFileAdapterSingleton(t *testing.T) {
+	first := fileadapter.NewRouterViewFileAdapter()
+	second := fileadapter.NewRouterViewFileAdapter()
+
+	if first != second {
+		t.Fatalf("expected singleton instance, got %p and %p", first, second)
 	}
 }

@@ -15,5 +15,5 @@ func NewCIDRSpecification() CIDRSpecification {
 }
 
 func (s CIDRSpecification) IsSatisfiedBy(cidr int) bool {
-	return cidr > MinimumAllowedCIDR
+	return cidr >= MinimumAllowedCIDR
 }

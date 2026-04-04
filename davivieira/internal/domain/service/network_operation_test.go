@@ -17,7 +17,7 @@ func TestNetworkOperationCreateNewNetwork(t *testing.T) {
 	routerID, _ := valueobject.NewRouterID("11111111-1111-1111-1111-111111111111")
 	existingNetwork := mustNetwork(t, "10.0.0.0", "backbone", 24)
 	newNetwork := mustNetwork(t, "10.0.1.0", "branch", 24)
-	invalidCIDRNetwork := mustNetwork(t, "10.0.7.0", "invalid", 8)
+	invalidCIDRNetwork := mustNetwork(t, "10.0.7.0", "invalid", 7)
 
 	routerWithOneNetwork := entity.NewRouter(edgeType, routerID)
 	routerWithOneNetwork.NetworkSwitch = entity.NewSwitch(

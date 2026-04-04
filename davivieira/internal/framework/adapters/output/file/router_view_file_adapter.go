@@ -1,30 +1,90 @@
 package file
 
 import (
+	"bufio"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+
+	outputport "davivieira/internal/application/ports/output"
 	"davivieira/internal/domain/entity"
 	"davivieira/internal/domain/valueobject"
 )
 
+var _ outputport.RouterViewOutputPort = (*RouterViewFileAdapter)(nil)
+
+var (
+	routerViewFileAdapterInstance *RouterViewFileAdapter
+	routerViewFileAdapterOnce     sync.Once
+)
+
 type RouterViewFileAdapter struct {
-	routers []entity.Router
+	filePath string
 }
 
 func NewRouterViewFileAdapter() *RouterViewFileAdapter {
-	routerID01, _ := valueobject.NewRouterID("11111111-1111-1111-1111-111111111111")
-	routerID02, _ := valueobject.NewRouterID("22222222-2222-2222-2222-222222222222")
-	routerID03, _ := valueobject.NewRouterID("33333333-3333-3333-3333-333333333333")
-	edgeType, _ := valueobject.NewRouterType("EDGE")
-	coreType, _ := valueobject.NewRouterType("CORE")
+	routerViewFileAdapterOnce.Do(func() {
+		routerViewFileAdapterInstance = &RouterViewFileAdapter{
+			filePath: routerViewFilePath(),
+		}
+	})
 
-	return &RouterViewFileAdapter{
-		routers: []entity.Router{
-			{RouterID: routerID01, RouterType: edgeType},
-			{RouterID: routerID02, RouterType: coreType},
-			{RouterID: routerID03, RouterType: edgeType},
-		},
-	}
+	return routerViewFileAdapterInstance
 }
 
 func (a *RouterViewFileAdapter) FetchRouters() ([]entity.Router, error) {
-	return a.routers, nil
+	file, err := os.Open(a.filePath)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	var routers []entity.Router
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		router, err := parseRouterLine(scanner.Text())
+		if err != nil {
+			return nil, err
+		}
+
+		routers = append(routers, router)
+	}
+
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+
+	return routers, nil
+}
+
+func routerViewFilePath() string {
+	_, filename, _, _ := runtime.Caller(0)
+	return filepath.Join(
+		filepath.Dir(filename),
+		"..", "..", "..", "..", "..",
+		"testdata",
+		"routers.txt",
+	)
+}
+
+func parseRouterLine(line string) (entity.Router, error) {
+	parts := strings.Split(strings.TrimSpace(line), ";")
+	if len(parts) != 2 {
+		return entity.Router{}, fmt.Errorf("invalid router line: %q", line)
+	}
+
+	routerID, err := valueobject.NewRouterID(parts[0])
+	if err != nil {
+		return entity.Router{}, err
+	}
+
+	routerType, err := valueobject.NewRouterType(parts[1])
+	if err != nil {
+		return entity.Router{}, err
+	}
+
+	return entity.NewRouter(routerType, routerID), nil
 }

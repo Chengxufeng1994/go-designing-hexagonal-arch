@@ -5,5 +5,7 @@ import (
 )
 
 type RouterViewUseCase interface {
-	GetRouters(predicate entity.RouterPredicate) ([]entity.Router, error)
+	GetRouters(
+		predicate entity.RouterPredicate,
+	) ([]entity.Router, error)
 }

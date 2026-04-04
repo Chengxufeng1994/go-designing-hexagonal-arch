@@ -56,8 +56,12 @@ func TestSpecifications(t *testing.T) {
 					t.Fatalf("expected cidr 24 to satisfy specification")
 				}
 
-				if spec.IsSatisfiedBy(8) {
-					t.Fatalf("expected cidr 8 to fail specification")
+				if !spec.IsSatisfiedBy(8) {
+					t.Fatalf("expected cidr 8 to satisfy specification")
+				}
+
+				if spec.IsSatisfiedBy(7) {
+					t.Fatalf("expected cidr 7 to fail specification")
 				}
 			},
 		},
