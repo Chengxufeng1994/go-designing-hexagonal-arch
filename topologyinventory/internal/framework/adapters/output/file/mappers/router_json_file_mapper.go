@@ -8,38 +8,54 @@ import (
 
 type RouterJSONFileMapper struct{}
 
-func (RouterJSONFileMapper) ToDomain(routerJSON jsondto.Router) (entity.Router, error) {
-	routerID, err := valueobject.NewRouterID(routerJSON.RouterID)
+func (RouterJSONFileMapper) ToDomain(routerJSON jsondto.Router) (entity.EdgeRouter, error) {
+	routerID, err := valueobject.NewID(routerJSON.RouterID)
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	routerType, err := valueobject.NewRouterType(routerJSON.RouterType.Value())
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
+	}
+	switches := make(map[valueobject.ID]entity.Switch, len(routerJSON.Switches))
+	for _, switchJSON := range routerJSON.Switches {
+		networkSwitch, err := toDomainSwitch(switchJSON)
+		if err != nil {
+			return entity.EdgeRouter{}, err
+		}
+		switches[networkSwitch.ID] = networkSwitch
 	}
 
-	networkSwitch, err := toDomainSwitch(routerJSON.NetworkSwitch)
-	if err != nil {
-		return entity.Router{}, err
+	if !routerType.Equal(valueobject.RouterTypeEdge) {
+		return entity.EdgeRouter{}, valueobject.ErrInvalidRouterType
 	}
 
-	router := entity.NewRouter(routerType, routerID)
-	router.NetworkSwitch = networkSwitch
-
-	return router, nil
+	return entity.NewEdgeRouter(
+		routerID,
+		valueobject.Vendor(""),
+		valueobject.Model(""),
+		valueobject.IP{},
+		valueobject.Location{},
+		switches,
+	), nil
 }
 
-func (RouterJSONFileMapper) ToJSON(router entity.Router) jsondto.Router {
+func (RouterJSONFileMapper) ToJSON(router entity.EdgeRouter) jsondto.Router {
+	switches := make([]jsondto.Switch, 0, len(router.Switches))
+	for _, networkSwitch := range router.GetSwitches() {
+		switches = append(switches, toJSONSwitch(networkSwitch))
+	}
+
 	return jsondto.Router{
-		RouterID:      router.RouterID.String(),
-		RouterType:    jsondto.RouterType(router.RouterType.Value()),
-		NetworkSwitch: toJSONSwitch(router.NetworkSwitch),
+		RouterID:   router.ID.String(),
+		RouterType: jsondto.RouterType(router.RouterType.Value()),
+		Switches:   switches,
 	}
 }
 
 func toDomainSwitch(switchJSON jsondto.Switch) (entity.Switch, error) {
-	switchID, err := valueobject.NewSwitchID(switchJSON.SwitchID)
+	switchID, err := valueobject.NewID(switchJSON.SwitchID)
 	if err != nil {
 		return entity.Switch{}, err
 	}
@@ -64,21 +80,21 @@ func toDomainSwitch(switchJSON jsondto.Switch) (entity.Switch, error) {
 		networks = append(networks, network)
 	}
 
-	return entity.NewSwitch(switchType, switchID, networks, address), nil
+	return entity.NewSwitch(switchID, valueobject.Vendor(""), valueobject.Model(""), address, valueobject.Location{}, switchType, networks), nil
 }
 
 func toJSONSwitch(networkSwitch entity.Switch) jsondto.Switch {
-	networks := networkSwitch.GetNetworks()
+	networks := networkSwitch.SwitchNetworks
 	networkJSONs := make([]jsondto.Network, 0, len(networks))
 	for _, network := range networks {
 		networkJSONs = append(networkJSONs, toJSONNetwork(network))
 	}
 
 	return jsondto.Switch{
-		SwitchID:   networkSwitch.GetSwitchID().String(),
-		SwitchType: jsondto.SwitchType(networkSwitch.GetSwitchType().Value()),
+		SwitchID:   networkSwitch.ID.String(),
+		SwitchType: jsondto.SwitchType(networkSwitch.SwitchType.Value()),
 		Networks:   networkJSONs,
-		Address:    toJSONIP(networkSwitch.GetAddress()),
+		Address:    toJSONIP(networkSwitch.IP),
 	}
 }
 
@@ -93,9 +109,9 @@ func toDomainNetwork(networkJSON jsondto.Network) (valueobject.Network, error) {
 
 func toJSONNetwork(network valueobject.Network) jsondto.Network {
 	return jsondto.Network{
-		Address: toJSONIP(network.Address),
-		Name:    network.Name,
-		CIDR:    network.Cidr,
+		Address: toJSONIP(network.NetworkAddress),
+		Name:    network.NetworkName,
+		CIDR:    network.NetworkCidr,
 	}
 }
 

@@ -13,24 +13,24 @@ import (
 )
 
 type stubRouterNetworkUseCase struct {
-	capturedRouterID valueobject.RouterID
+	capturedRouterID valueobject.ID
 	capturedNetwork  valueobject.Network
-	router           entity.Router
+	router           entity.EdgeRouter
 	err              error
 }
 
 func (s *stubRouterNetworkUseCase) AddNetworkToRouter(
-	routerID valueobject.RouterID,
+	routerID valueobject.ID,
 	network valueobject.Network,
-) (entity.Router, error) {
+) (entity.EdgeRouter, error) {
 	s.capturedRouterID = routerID
 	s.capturedNetwork = network
 	return s.router, s.err
 }
 
 func (s *stubRouterNetworkUseCase) GetRouter(
-	routerID valueobject.RouterID,
-) (entity.Router, error) {
+	routerID valueobject.ID,
+) (entity.EdgeRouter, error) {
 	s.capturedRouterID = routerID
 	return s.router, s.err
 }
@@ -57,12 +57,12 @@ func TestRouterNetworkCLIAdapter(t *testing.T) {
 		{
 			name:    "returns invalid router id",
 			input:   "bad-router-id\n10.0.1.0\nbranch\n24\n",
-			wantErr: valueobject.ErrInvalidRouterID,
+			wantErr: valueobject.ErrInvalidID,
 		},
 		{
 			name:    "returns invalid ip",
 			input:   "11111111-1111-1111-1111-111111111111\n\nbranch\n24\n",
-			wantErr: valueobject.ErrInvalidIP,
+			wantErr: valueobject.ErrEmptyIPAddress,
 		},
 		{
 			name:    "returns invalid cidr",
@@ -100,15 +100,27 @@ func TestRouterNetworkCLIAdapter(t *testing.T) {
 			}
 
 			if useCase.capturedRouterID.String() != tt.wantRouterID {
-				t.Fatalf("expected router id %q, got %q", tt.wantRouterID, useCase.capturedRouterID.String())
+				t.Fatalf(
+					"expected router id %q, got %q",
+					tt.wantRouterID,
+					useCase.capturedRouterID.String(),
+				)
 			}
 
-			if useCase.capturedNetwork.Address.Value() != tt.wantAddress {
-				t.Fatalf("expected address %q, got %q", tt.wantAddress, useCase.capturedNetwork.Address.Value())
+			if useCase.capturedNetwork.NetworkAddress.Value() != tt.wantAddress {
+				t.Fatalf(
+					"expected address %q, got %q",
+					tt.wantAddress,
+					useCase.capturedNetwork.NetworkAddress.Value(),
+				)
 			}
 
-			if useCase.capturedNetwork.Cidr != tt.wantCIDR {
-				t.Fatalf("expected cidr %d, got %d", tt.wantCIDR, useCase.capturedNetwork.Cidr)
+			if useCase.capturedNetwork.NetworkCidr != tt.wantCIDR {
+				t.Fatalf(
+					"expected cidr %d, got %d",
+					tt.wantCIDR,
+					useCase.capturedNetwork.NetworkCidr,
+				)
 			}
 
 			if !tt.wantOutput {

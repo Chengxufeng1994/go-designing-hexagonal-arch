@@ -22,8 +22,8 @@ func (s *stubRouterViewOutputPort) FetchRelatedRouters() ([]entity.Router, error
 }
 
 func TestRouterViewInputPortGetRelatedRouters(t *testing.T) {
-	routerID1, _ := valueobject.NewRouterID("11111111-1111-1111-1111-111111111111")
-	routerID2, _ := valueobject.NewRouterID("22222222-2222-2222-2222-222222222222")
+	routerID1, _ := valueobject.NewID("11111111-1111-1111-1111-111111111111")
+	routerID2, _ := valueobject.NewID("22222222-2222-2222-2222-222222222222")
 	edgeType, _ := valueobject.NewRouterType("EDGE")
 	coreType, _ := valueobject.NewRouterType("CORE")
 
@@ -34,8 +34,8 @@ func TestRouterViewInputPortGetRelatedRouters(t *testing.T) {
 
 	useCase := NewRouterViewInputPort(&stubRouterViewOutputPort{
 		routers: []entity.Router{
-			entity.NewRouter(edgeType, routerID1),
-			entity.NewRouter(coreType, routerID2),
+			entity.NewRouter(routerID1, inputTestVendor(), inputTestModel(), inputTestIP(), inputTestLocation(), edgeType),
+			entity.NewRouter(routerID2, inputTestVendor(), inputTestModel(), inputTestIP(), inputTestLocation(), coreType),
 		},
 	})
 
@@ -48,8 +48,8 @@ func TestRouterViewInputPortGetRelatedRouters(t *testing.T) {
 		t.Fatalf("expected 1 router, got %d", len(routers))
 	}
 
-	if routers[0].RouterID.String() != routerID1.String() {
-		t.Fatalf("expected router id %q, got %q", routerID1.String(), routers[0].RouterID.String())
+	if routers[0].ID.String() != routerID1.String() {
+		t.Fatalf("expected router id %q, got %q", routerID1.String(), routers[0].ID.String())
 	}
 }
 

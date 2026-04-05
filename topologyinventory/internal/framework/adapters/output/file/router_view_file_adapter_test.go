@@ -37,8 +37,8 @@ func TestRouterViewFileAdapter(t *testing.T) {
 
 			var _ []entity.Router = routers
 
-			if routers[0].RouterID.String() != tt.wantFirstID {
-				t.Fatalf("unexpected first RouterID %q", routers[0].RouterID.String())
+			if routers[0].ID.String() != tt.wantFirstID {
+				t.Fatalf("unexpected first RouterID %q", routers[0].ID.String())
 			}
 
 			if routers[1].RouterType.Value() != tt.wantSecondType {

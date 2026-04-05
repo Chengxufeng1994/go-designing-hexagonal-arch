@@ -6,6 +6,7 @@ import (
 	"sync"
 	"testing"
 
+	"topologyinventory/internal/domain/entity"
 	"topologyinventory/internal/domain/valueobject"
 )
 
@@ -18,24 +19,25 @@ func TestRouterNetworkFileAdapterFetchRouterByID(t *testing.T) {
 	})
 
 	adapter := NewRouterNetworkFileAdapter()
-	routerID, _ := valueobject.NewRouterID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
+	routerID, _ := valueobject.NewID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
 
 	router, err := adapter.FetchRouterByID(routerID)
 	if err != nil {
 		t.Fatalf("FetchRouterByID() error = %v", err)
 	}
 
-	if router.RouterID.String() != "ca23800e-9b5a-11eb-a8b3-0242ac130003" {
-		t.Fatalf("unexpected router id %q", router.RouterID.String())
+	if router.ID.String() != "ca23800e-9b5a-11eb-a8b3-0242ac130003" {
+		t.Fatalf("unexpected router id %q", router.ID.String())
 	}
 
-	networks := router.NetworkSwitch.GetNetworks()
-	if len(networks) != 1 {
-		t.Fatalf("expected 1 network, got %d", len(networks))
+	networkSwitch := onlySwitch(t, router)
+
+	if len(networkSwitch.SwitchNetworks) != 1 {
+		t.Fatalf("expected 1 network, got %d", len(networkSwitch.SwitchNetworks))
 	}
 
-	if networks[0].Name != "HR" {
-		t.Fatalf("unexpected network name %q", networks[0].Name)
+	if networkSwitch.SwitchNetworks[0].NetworkName != "HR" {
+		t.Fatalf("unexpected network name %q", networkSwitch.SwitchNetworks[0].NetworkName)
 	}
 }
 
@@ -53,7 +55,7 @@ func TestRouterNetworkFileAdapterPersistRouter(t *testing.T) {
 	}
 
 	adapter := newRouterNetworkFileAdapter(tempPath)
-	routerID, _ := valueobject.NewRouterID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
+	routerID, _ := valueobject.NewID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
 	router, err := adapter.FetchRouterByID(routerID)
 	if err != nil {
 		t.Fatalf("FetchRouterByID() error = %v", err)
@@ -61,7 +63,9 @@ func TestRouterNetworkFileAdapterPersistRouter(t *testing.T) {
 
 	newAddress, _ := valueobject.NewIP("20.0.0.0")
 	newNetwork, _ := valueobject.NewNetwork(newAddress, "Marketing", 8)
-	router.AddNetworkToSwitch(newNetwork)
+	switchID, networkSwitch := onlySwitchWithID(t, router)
+	networkSwitch.AddNetworkToSwitch(newNetwork)
+	router.Switches[switchID] = networkSwitch
 
 	if err := adapter.PersistRouter(router); err != nil {
 		t.Fatalf("PersistRouter() error = %v", err)
@@ -73,14 +77,34 @@ func TestRouterNetworkFileAdapterPersistRouter(t *testing.T) {
 		t.Fatalf("FetchRouterByID() after persist error = %v", err)
 	}
 
-	networks := updatedRouter.NetworkSwitch.GetNetworks()
-	if len(networks) != 2 {
-		t.Fatalf("expected 2 networks, got %d", len(networks))
+	updatedSwitch := onlySwitch(t, updatedRouter)
+	if len(updatedSwitch.SwitchNetworks) != 2 {
+		t.Fatalf("expected 2 networks, got %d", len(updatedSwitch.SwitchNetworks))
 	}
 
-	if networks[1].Name != "Marketing" {
-		t.Fatalf("unexpected second network name %q", networks[1].Name)
+	if updatedSwitch.SwitchNetworks[1].NetworkName != "Marketing" {
+		t.Fatalf("unexpected second network name %q", updatedSwitch.SwitchNetworks[1].NetworkName)
 	}
+}
+
+func onlySwitch(t *testing.T, router entity.EdgeRouter) entity.Switch {
+	t.Helper()
+	for _, networkSwitch := range router.Switches {
+		return networkSwitch
+	}
+
+	t.Fatalf("expected one switch")
+	return entity.Switch{}
+}
+
+func onlySwitchWithID(t *testing.T, router entity.EdgeRouter) (valueobject.ID, entity.Switch) {
+	t.Helper()
+	for id, networkSwitch := range router.Switches {
+		return id, networkSwitch
+	}
+
+	t.Fatalf("expected one switch")
+	return valueobject.ID{}, entity.Switch{}
 }
 
 func TestNewRouterNetworkFileAdapterSingleton(t *testing.T) {

@@ -48,34 +48,34 @@ func newRouterNetworkSQLiteAdapter(dbPath string) (*RouterNetworkSQLiteAdapter, 
 }
 
 func (a *RouterNetworkSQLiteAdapter) FetchRouterByID(
-	routerID valueobject.RouterID,
-) (entity.Router, error) {
+	routerID valueobject.ID,
+) (entity.EdgeRouter, error) {
 	routerRecord, err := a.fetchRouterRecord(routerID.String())
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
-	switchRecord, err := a.fetchSwitchRecord(routerID.String())
+	switchRecords, err := a.fetchSwitchRecords(routerID.String())
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
-	networkRecords, err := a.fetchNetworkRecords(switchRecord.SwitchID)
+	networkRecords, err := a.fetchNetworkRecordsByRouterID(routerID.String())
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
-	return sqlitemappers.RouterSQLiteMapper{}.ToDomain(routerRecord, switchRecord, networkRecords)
+	return sqlitemappers.RouterSQLiteMapper{}.ToDomain(routerRecord, switchRecords, networkRecords)
 }
 
-func (a *RouterNetworkSQLiteAdapter) PersistRouter(router entity.Router) error {
+func (a *RouterNetworkSQLiteAdapter) PersistRouter(router entity.EdgeRouter) error {
 	tx, err := a.db.Begin()
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
 
-	routerRecord, switchRecord, networkRecords := sqlitemappers.RouterSQLiteMapper{}.ToRecords(
+	routerRecord, switchRecords, networkRecords := sqlitemappers.RouterSQLiteMapper{}.ToRecords(
 		router,
 	)
 
@@ -88,21 +88,27 @@ func (a *RouterNetworkSQLiteAdapter) PersistRouter(router entity.Router) error {
 	}
 
 	if _, err := tx.Exec(
-		`INSERT OR REPLACE INTO switches(switch_id, router_id, switch_type, switch_ip_address, switch_ip_protocol) VALUES(?, ?, ?, ?, ?)`,
-		switchRecord.SwitchID,
-		switchRecord.RouterID,
-		switchRecord.SwitchType.Value(),
-		switchRecord.Address.Address,
-		switchRecord.Address.Protocol.Value(),
+		`DELETE FROM networks WHERE switch_id IN (SELECT switch_id FROM switches WHERE router_id = ?)`,
+		routerRecord.RouterID,
 	); err != nil {
 		return err
 	}
 
-	if _, err := tx.Exec(
-		`DELETE FROM networks WHERE switch_id = ?`,
-		switchRecord.SwitchID,
-	); err != nil {
+	if _, err := tx.Exec(`DELETE FROM switches WHERE router_id = ?`, routerRecord.RouterID); err != nil {
 		return err
+	}
+
+	for _, switchRecord := range switchRecords {
+		if _, err := tx.Exec(
+			`INSERT OR REPLACE INTO switches(switch_id, router_id, switch_type, switch_ip_address, switch_ip_protocol) VALUES(?, ?, ?, ?, ?)`,
+			switchRecord.SwitchID,
+			switchRecord.RouterID,
+			switchRecord.SwitchType.Value(),
+			switchRecord.Address.Address,
+			switchRecord.Address.Protocol.Value(),
+		); err != nil {
+			return err
+		}
 	}
 
 	for _, networkRecord := range networkRecords {
@@ -182,27 +188,41 @@ func (a *RouterNetworkSQLiteAdapter) fetchRouterRecord(routerID string) (data.Ro
 	return record, err
 }
 
-func (a *RouterNetworkSQLiteAdapter) fetchSwitchRecord(routerID string) (data.SwitchRecord, error) {
-	var record data.SwitchRecord
-	var address string
-	var protocol data.ProtocolRecord
-	err := a.db.QueryRow(
-		`SELECT switch_id, router_id, switch_type, switch_ip_address, switch_ip_protocol FROM switches WHERE router_id = ?`,
+func (a *RouterNetworkSQLiteAdapter) fetchSwitchRecords(routerID string) ([]data.SwitchRecord, error) {
+	rows, err := a.db.Query(
+		`SELECT switch_id, router_id, switch_type, switch_ip_address, switch_ip_protocol FROM switches WHERE router_id = ? ORDER BY switch_id`,
 		routerID,
-	).Scan(&record.SwitchID, &record.RouterID, &record.SwitchType, &address, &protocol)
-	record.Address = data.IPRecord{
-		Address:  address,
-		Protocol: protocol,
+	)
+	if err != nil {
+		return nil, err
 	}
-	return record, err
+	defer rows.Close()
+
+	var records []data.SwitchRecord
+	for rows.Next() {
+		var record data.SwitchRecord
+		var address string
+		var protocol data.ProtocolRecord
+		if err := rows.Scan(&record.SwitchID, &record.RouterID, &record.SwitchType, &address, &protocol); err != nil {
+			return nil, err
+		}
+		record.Address = data.IPRecord{Address: address, Protocol: protocol}
+		records = append(records, record)
+	}
+
+	return records, rows.Err()
 }
 
-func (a *RouterNetworkSQLiteAdapter) fetchNetworkRecords(
-	switchID string,
+func (a *RouterNetworkSQLiteAdapter) fetchNetworkRecordsByRouterID(
+	routerID string,
 ) ([]data.NetworkRecord, error) {
 	rows, err := a.db.Query(
-		`SELECT switch_id, network_address, network_protocol, network_name, network_cidr FROM networks WHERE switch_id = ? ORDER BY network_id`,
-		switchID,
+		`SELECT n.switch_id, n.network_address, n.network_protocol, n.network_name, n.network_cidr
+		FROM networks n
+		JOIN switches s ON s.switch_id = n.switch_id
+		WHERE s.router_id = ?
+		ORDER BY n.network_id`,
+		routerID,
 	)
 	if err != nil {
 		return nil, err

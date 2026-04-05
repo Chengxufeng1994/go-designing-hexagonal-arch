@@ -5,12 +5,12 @@ import (
 	"fmt"
 )
 
-var ErrInvalidCIDR = errors.New("invalid cidr")
+var ErrInvalidCIDR = errors.New("invalid CIDR value")
 
 type Network struct {
-	Address IP
-	Name    string
-	Cidr    int
+	NetworkAddress IP
+	NetworkName    string
+	NetworkCidr    int
 }
 
 func NewNetwork(address IP, name string, cidr int) (Network, error) {
@@ -19,17 +19,17 @@ func NewNetwork(address IP, name string, cidr int) (Network, error) {
 	}
 
 	return Network{
-		Address: address,
-		Name:    name,
-		Cidr:    cidr,
+		NetworkAddress: address,
+		NetworkName:    name,
+		NetworkCidr:    cidr,
 	}, nil
 }
 
 func (n Network) String() string {
 	return fmt.Sprintf(
 		"Network {\n  address = %s\n  name = %s\n  cidr = %d\n}",
-		n.Address.String(),
-		n.Name,
-		n.Cidr,
+		n.NetworkAddress.String(),
+		n.NetworkName,
+		n.NetworkCidr,
 	)
 }

@@ -1,27 +1,22 @@
 package specification
 
-type AbstractSpecification[T any] struct {
-	self Specification[T]
+type AbstractSpecification[T any] interface {
+	Specification[T]
+	Check(t T) error
 }
 
-var _ Specification[int] = (*AbstractSpecification[int])(nil)
-
-func NewAbstractSpecification[T any](self Specification[T]) AbstractSpecification[T] {
-	return AbstractSpecification[T]{self: self}
+type BaseAbstractSpecification[T any] struct {
+	self AbstractSpecification[T]
 }
 
-func (s AbstractSpecification[T]) IsSatisfiedBy(t T) bool {
-	return true
+func NewBaseAbstractSpecification[T any](
+	self AbstractSpecification[T],
+) BaseAbstractSpecification[T] {
+	return BaseAbstractSpecification[T]{self: self}
 }
 
-func (s AbstractSpecification[T]) And(specification Specification[T]) Specification[T] {
-	left := s.self
-	if left == nil {
-		left = s
-	}
-
-	return AndSpecification[T]{
-		left:  left,
-		right: specification,
-	}
+func (s BaseAbstractSpecification[T]) And(
+	specification Specification[T],
+) Specification[T] {
+	return NewAndSpecification[T](s.self, specification)
 }

@@ -41,17 +41,17 @@ func newRouterNetworkFileAdapter(path string) *RouterNetworkFileAdapter {
 }
 
 func (a *RouterNetworkFileAdapter) FetchRouterByID(
-	routerID valueobject.RouterID,
-) (entity.Router, error) {
+	routerID valueobject.ID,
+) (entity.EdgeRouter, error) {
 	routers, err := a.loadRouters()
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	return findRouterByID(routers, routerID)
 }
 
-func (a *RouterNetworkFileAdapter) PersistRouter(router entity.Router) error {
+func (a *RouterNetworkFileAdapter) PersistRouter(router entity.EdgeRouter) error {
 	routerJSONs, err := a.loadRouterJSONs()
 	if err != nil {
 		return err
@@ -60,13 +60,13 @@ func (a *RouterNetworkFileAdapter) PersistRouter(router entity.Router) error {
 	return a.writeRouterJSONs(upsertRouterJSON(routerJSONs, router))
 }
 
-func (a *RouterNetworkFileAdapter) loadRouters() ([]entity.Router, error) {
+func (a *RouterNetworkFileAdapter) loadRouters() ([]entity.EdgeRouter, error) {
 	routerJSONs, err := a.loadRouterJSONs()
 	if err != nil {
 		return nil, err
 	}
 
-	routers := make([]entity.Router, 0, len(routerJSONs))
+	routers := make([]entity.EdgeRouter, 0, len(routerJSONs))
 	mapper := mappers.RouterJSONFileMapper{}
 	for _, routerJSON := range routerJSONs {
 		router, err := mapper.ToDomain(routerJSON)
@@ -127,22 +127,22 @@ func (a *RouterNetworkFileAdapter) writeRouterJSONs(routerJSONs []jsondto.Router
 }
 
 func findRouterByID(
-	routers []entity.Router,
-	routerID valueobject.RouterID,
-) (entity.Router, error) {
+	routers []entity.EdgeRouter,
+	routerID valueobject.ID,
+) (entity.EdgeRouter, error) {
 	for _, router := range routers {
-		if router.RouterID.String() == routerID.String() {
+		if router.ID.String() == routerID.String() {
 			return router, nil
 		}
 	}
 
-	return entity.Router{}, ErrRouterNotFound
+	return entity.EdgeRouter{}, ErrRouterNotFound
 }
 
-func upsertRouterJSON(routerJSONs []jsondto.Router, router entity.Router) []jsondto.Router {
+func upsertRouterJSON(routerJSONs []jsondto.Router, router entity.EdgeRouter) []jsondto.Router {
 	routerJSON := mappers.RouterJSONFileMapper{}.ToJSON(router)
 	for index, existing := range routerJSONs {
-		if existing.RouterID == router.RouterID.String() {
+		if existing.RouterID == router.ID.String() {
 			routerJSONs[index] = routerJSON
 			return routerJSONs
 		}

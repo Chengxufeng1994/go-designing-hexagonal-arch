@@ -1,19 +1,35 @@
 package specification
 
+import (
+	"fmt"
+
+	"topologyinventory/internal/domain/exception"
+)
+
 const MinimumAllowedCIDR = 8
 
 type CIDRSpecification struct {
-	AbstractSpecification[int]
+	BaseAbstractSpecification[int]
 }
 
 var _ Specification[int] = (*CIDRSpecification)(nil)
 
 func NewCIDRSpecification() CIDRSpecification {
 	spec := CIDRSpecification{}
-	spec.AbstractSpecification = NewAbstractSpecification[int](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[int](&spec)
 	return spec
 }
 
 func (s CIDRSpecification) IsSatisfiedBy(cidr int) bool {
 	return cidr >= MinimumAllowedCIDR
+}
+
+func (s CIDRSpecification) Check(cidr int) error {
+	if s.IsSatisfiedBy(cidr) {
+		return nil
+	}
+
+	return exception.NewGenericSpecificationError(
+		fmt.Sprintf("cidr must be greater than or equal to %d", MinimumAllowedCIDR),
+	)
 }

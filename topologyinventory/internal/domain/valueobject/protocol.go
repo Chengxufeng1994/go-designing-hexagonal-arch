@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var ErrInvalidProtocol = errors.New("invalid protocol")
+var ErrInvalidProtocolValue = errors.New("invalid protocol value")
 
 type Protocol string
 
@@ -30,7 +30,7 @@ func NewProtocol(value string) (Protocol, error) {
 
 	protocol := Protocol(value)
 	if _, exists := validProtocols[protocol]; !exists {
-		return "", ErrInvalidProtocol
+		return "", ErrInvalidProtocolValue
 	}
 
 	return protocol, nil

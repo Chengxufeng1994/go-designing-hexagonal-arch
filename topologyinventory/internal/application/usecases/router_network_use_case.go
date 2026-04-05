@@ -7,10 +7,10 @@ import (
 
 type RouterNetworkUseCase interface {
 	AddNetworkToRouter(
-		routerID valueobject.RouterID,
+		routerID valueobject.ID,
 		network valueobject.Network,
-	) (entity.Router, error)
+	) (entity.EdgeRouter, error)
 	GetRouter(
-		routerID valueobject.RouterID,
-	) (entity.Router, error)
+		routerID valueobject.ID,
+	) (entity.EdgeRouter, error)
 }

@@ -76,7 +76,7 @@ func parseRouterLine(line string) (entity.Router, error) {
 		return entity.Router{}, fmt.Errorf("invalid router line: %q", line)
 	}
 
-	routerID, err := valueobject.NewRouterID(parts[0])
+	routerID, err := valueobject.NewID(parts[0])
 	if err != nil {
 		return entity.Router{}, err
 	}
@@ -86,5 +86,12 @@ func parseRouterLine(line string) (entity.Router, error) {
 		return entity.Router{}, err
 	}
 
-	return entity.NewRouter(routerType, routerID), nil
+	return entity.NewRouter(
+		routerID,
+		valueobject.Vendor(""),
+		valueobject.Model(""),
+		valueobject.IP{},
+		valueobject.Location{},
+		routerType,
+	), nil
 }

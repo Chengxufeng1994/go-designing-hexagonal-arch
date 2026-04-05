@@ -10,85 +10,109 @@ type RouterSQLiteMapper struct{}
 
 func (RouterSQLiteMapper) ToDomain(
 	routerRecord data.RouterRecord,
-	switchRecord data.SwitchRecord,
+	switchRecords []data.SwitchRecord,
 	networkRecords []data.NetworkRecord,
-) (entity.Router, error) {
-	routerID, err := valueobject.NewRouterID(routerRecord.RouterID)
+) (entity.EdgeRouter, error) {
+	routerID, err := valueobject.NewID(routerRecord.RouterID)
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	routerType, err := valueobject.NewRouterType(routerRecord.RouterType.Value())
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
+	}
+	if !routerType.Equal(valueobject.RouterTypeEdge) {
+		return entity.EdgeRouter{}, valueobject.ErrInvalidRouterType
 	}
 
-	switchID, err := valueobject.NewSwitchID(switchRecord.SwitchID)
-	if err != nil {
-		return entity.Router{}, err
-	}
-
-	switchType, err := valueobject.NewSwitchType(switchRecord.SwitchType.Value())
-	if err != nil {
-		return entity.Router{}, err
-	}
-
-	address, err := valueobject.NewIP(switchRecord.Address.Address)
-	if err != nil {
-		return entity.Router{}, err
-	}
-
-	networks := make([]valueobject.Network, 0, len(networkRecords))
-	for _, record := range networkRecords {
-		networkAddress, err := valueobject.NewIP(record.Address.Address)
+	switches := make(map[valueobject.ID]entity.Switch, len(switchRecords))
+	for _, switchRecord := range switchRecords {
+		switchID, err := valueobject.NewID(switchRecord.SwitchID)
 		if err != nil {
-			return entity.Router{}, err
+			return entity.EdgeRouter{}, err
 		}
 
-		network, err := valueobject.NewNetwork(networkAddress, record.Name, record.CIDR)
+		switchType, err := valueobject.NewSwitchType(switchRecord.SwitchType.Value())
 		if err != nil {
-			return entity.Router{}, err
+			return entity.EdgeRouter{}, err
 		}
 
-		networks = append(networks, network)
+		address, err := valueobject.NewIP(switchRecord.Address.Address)
+		if err != nil {
+			return entity.EdgeRouter{}, err
+		}
+
+		networks := make([]valueobject.Network, 0)
+		for _, record := range networkRecords {
+			if record.SwitchID != switchRecord.SwitchID {
+				continue
+			}
+			networkAddress, err := valueobject.NewIP(record.Address.Address)
+			if err != nil {
+				return entity.EdgeRouter{}, err
+			}
+			network, err := valueobject.NewNetwork(networkAddress, record.Name, record.CIDR)
+			if err != nil {
+				return entity.EdgeRouter{}, err
+			}
+			networks = append(networks, network)
+		}
+
+		switches[switchID] = entity.NewSwitch(
+			switchID,
+			valueobject.Vendor(""),
+			valueobject.Model(""),
+			address,
+			valueobject.Location{},
+			switchType,
+			networks,
+		)
 	}
 
-	router := entity.NewRouter(routerType, routerID)
-	router.NetworkSwitch = entity.NewSwitch(switchType, switchID, networks, address)
-	return router, nil
+	return entity.NewEdgeRouter(
+		routerID,
+		valueobject.Vendor(""),
+		valueobject.Model(""),
+		valueobject.IP{},
+		valueobject.Location{},
+		switches,
+	), nil
 }
 
 func (RouterSQLiteMapper) ToRecords(
-	router entity.Router,
-) (data.RouterRecord, data.SwitchRecord, []data.NetworkRecord) {
+	router entity.EdgeRouter,
+) (data.RouterRecord, []data.SwitchRecord, []data.NetworkRecord) {
 	routerRecord := data.RouterRecord{
-		RouterID:   router.RouterID.String(),
+		RouterID:   router.ID.String(),
 		RouterType: data.RouterTypeRecord(router.RouterType.Value()),
 	}
 
-	switchRecord := data.SwitchRecord{
-		SwitchID:   router.NetworkSwitch.GetSwitchID().String(),
-		RouterID:   router.RouterID.String(),
-		SwitchType: data.SwitchTypeRecord(router.NetworkSwitch.GetSwitchType().Value()),
-		Address: data.IPRecord{
-			Address:  router.NetworkSwitch.GetAddress().Value(),
-			Protocol: data.ProtocolRecord(router.NetworkSwitch.GetAddress().Protocol.Value()),
-		},
-	}
-
-	networks := router.NetworkSwitch.GetNetworks()
-	networkRecords := make([]data.NetworkRecord, 0, len(networks))
-	for _, network := range networks {
-		networkRecords = append(networkRecords, data.NetworkRecord{
-			SwitchID: router.NetworkSwitch.GetSwitchID().String(),
+	switchRecords := make([]data.SwitchRecord, 0, len(router.Switches))
+	networkRecords := make([]data.NetworkRecord, 0)
+	for _, networkSwitch := range router.GetSwitches() {
+		switchRecords = append(switchRecords, data.SwitchRecord{
+			SwitchID:   networkSwitch.ID.String(),
+			RouterID:   router.ID.String(),
+			SwitchType: data.SwitchTypeRecord(networkSwitch.SwitchType.Value()),
 			Address: data.IPRecord{
-				Address:  network.Address.Value(),
-				Protocol: data.ProtocolRecord(network.Address.Protocol.Value()),
+				Address:  networkSwitch.IP.Value(),
+				Protocol: data.ProtocolRecord(networkSwitch.IP.Protocol.Value()),
 			},
-			Name: network.Name,
-			CIDR: network.Cidr,
 		})
+
+		for _, network := range networkSwitch.SwitchNetworks {
+			networkRecords = append(networkRecords, data.NetworkRecord{
+				SwitchID: networkSwitch.ID.String(),
+				Address: data.IPRecord{
+					Address:  network.NetworkAddress.Value(),
+					Protocol: data.ProtocolRecord(network.NetworkAddress.Protocol.Value()),
+				},
+				Name: network.NetworkName,
+				CIDR: network.NetworkCidr,
+			})
+		}
 	}
 
-	return routerRecord, switchRecord, networkRecords
+	return routerRecord, switchRecords, networkRecords
 }

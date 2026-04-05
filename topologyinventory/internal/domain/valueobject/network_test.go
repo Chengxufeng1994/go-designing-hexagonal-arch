@@ -48,8 +48,8 @@ func TestNewNetwork(t *testing.T) {
 				return
 			}
 
-			if network.Name != tt.wantName {
-				t.Fatalf("expected name %q, got %q", tt.wantName, network.Name)
+			if network.NetworkName != tt.wantName {
+				t.Fatalf("expected name %q, got %q", tt.wantName, network.NetworkName)
 			}
 
 			if tt.wantStringRepr != "" && network.String() != tt.wantStringRepr {

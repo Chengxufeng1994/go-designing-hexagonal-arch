@@ -37,6 +37,6 @@ func (p RouterViewInputPort) fetchRelatedRouters(
 	routerType valueobject.RouterType,
 	routers []entity.Router,
 ) []entity.Router {
-	predicate := entity.FilterRouterByType(routerType)
-	return service.RouterSearch{}.RetrieveRouter(routers, predicate)
+	predicate := entity.GetRouterTypePredicate(routerType)
+	return service.FilterAndRetrieveRouters(routers, predicate)
 }

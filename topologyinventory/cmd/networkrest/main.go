@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	inputport "topologyinventory/internal/application/ports/input"
-	"topologyinventory/internal/domain/service"
 	adapterinput "topologyinventory/internal/framework/adapters/input/rest"
 	inputwebsocket "topologyinventory/internal/framework/adapters/input/websocket"
 	outputkafka "topologyinventory/internal/framework/adapters/output/kafka"
@@ -19,14 +18,12 @@ func main() {
 	}
 
 	websocketInputAdapter := inputwebsocket.NewNotifyEventWebSocketAdapter()
-	networkOperation := service.NetworkOperation{}
 	routerNetworkUseCase := inputport.NewRouterNetworkInputPortWithNotify(
 		sqliteAdapter,
 		outputkafka.NewNotifyEventKafkaAdapter(
 			outputkafka.DefaultConfig(),
 			websocketInputAdapter,
 		),
-		networkOperation,
 	)
 	restAdapter := adapterinput.NewRouterNetworkRESTAdapter(routerNetworkUseCase)
 	mux := http.NewServeMux()

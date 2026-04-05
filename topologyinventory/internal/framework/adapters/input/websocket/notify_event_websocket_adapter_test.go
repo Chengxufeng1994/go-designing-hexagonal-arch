@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
+	gorillawebsocket "github.com/gorilla/websocket"
 	adapterinput "topologyinventory/internal/framework/adapters/input/websocket"
 	adapteroutput "topologyinventory/internal/framework/adapters/output/websocket"
-	gorillawebsocket "github.com/gorilla/websocket"
 )
 
 func TestNotifyEventWebSocketAdapterSendEvent(t *testing.T) {

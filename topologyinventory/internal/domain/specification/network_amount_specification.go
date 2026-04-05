@@ -1,21 +1,36 @@
 package specification
 
-import "topologyinventory/internal/domain/entity"
+import (
+	"fmt"
+
+	"topologyinventory/internal/domain/exception"
+)
 
 const MaximumAllowedNetworks = 6
 
 type NetworkAmountSpecification struct {
-	AbstractSpecification[entity.Router]
+	BaseAbstractSpecification[any]
 }
 
-var _ Specification[entity.Router] = (*NetworkAmountSpecification)(nil)
+var _ Specification[any] = (*NetworkAmountSpecification)(nil)
 
 func NewNetworkAmountSpecification() NetworkAmountSpecification {
 	spec := NetworkAmountSpecification{}
-	spec.AbstractSpecification = NewAbstractSpecification[entity.Router](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[any](&spec)
 	return spec
 }
 
-func (s NetworkAmountSpecification) IsSatisfiedBy(router entity.Router) bool {
-	return len(router.RetrieveNetworks()) <= MaximumAllowedNetworks
+func (s NetworkAmountSpecification) IsSatisfiedBy(networkSwitch any) bool {
+	count, ok := switchNetworksLen(networkSwitch)
+	return ok && count <= MaximumAllowedNetworks
+}
+
+func (s NetworkAmountSpecification) Check(networkSwitch any) error {
+	if s.IsSatisfiedBy(networkSwitch) {
+		return nil
+	}
+
+	return exception.NewGenericSpecificationError(
+		fmt.Sprintf("switch cannot have more than %d networks", MaximumAllowedNetworks),
+	)
 }

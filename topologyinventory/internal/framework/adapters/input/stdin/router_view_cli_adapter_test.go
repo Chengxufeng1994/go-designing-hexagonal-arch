@@ -36,11 +36,18 @@ func TestRouterViewCLIAdapter(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			routerID, _ := valueobject.NewRouterID("11111111-1111-1111-1111-111111111111")
-			routerType, _ := valueobject.NewRouterType("EDGE")
+			routerID, _ := valueobject.NewID("11111111-1111-1111-1111-111111111111")
+			router := entity.NewEdgeRouter(
+				routerID,
+				stdinTestVendor(),
+				stdinTestModel(),
+				stdinTestIP(),
+				stdinTestLocation(),
+				map[valueobject.ID]entity.Switch{},
+			)
 
 			useCase := &stubRouterViewUseCase{
-				routers: []entity.Router{{RouterID: routerID, RouterType: routerType}},
+				routers: []entity.Router{router.Router},
 			}
 			cli := adapterinput.NewRouterViewCLIAdapter(useCase)
 
@@ -49,8 +56,8 @@ func TestRouterViewCLIAdapter(t *testing.T) {
 				t.Fatalf("Execute() error = %v", err)
 			}
 
-			if useCase.captured.GetType() != routerType {
-				t.Fatalf("expected captured router type %q, got %q", routerType, useCase.captured.GetType())
+			if useCase.captured.GetType() != router.RouterType {
+				t.Fatalf("expected captured router type %q, got %q", router.RouterType, useCase.captured.GetType())
 			}
 
 			if len(routers) != tt.wantLen {

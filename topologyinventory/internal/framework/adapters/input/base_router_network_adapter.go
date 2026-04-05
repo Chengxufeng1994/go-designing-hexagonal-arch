@@ -21,7 +21,7 @@ func (a BaseRouterNetworkAdapter) AddNetworkToRouter(
 	address string,
 	name string,
 	cidr int,
-) (entity.Router, error) {
+) (entity.EdgeRouter, error) {
 	routerIDValueObject, networkValueObject, err := parseRouterNetworkArgs(
 		routerID,
 		address,
@@ -29,16 +29,16 @@ func (a BaseRouterNetworkAdapter) AddNetworkToRouter(
 		cidr,
 	)
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	return a.routerNetworkUseCase.AddNetworkToRouter(routerIDValueObject, networkValueObject)
 }
 
-func (a BaseRouterNetworkAdapter) GetRouter(routerID string) (entity.Router, error) {
-	routerIDValueObject, err := valueobject.NewRouterID(routerID)
+func (a BaseRouterNetworkAdapter) GetRouter(routerID string) (entity.EdgeRouter, error) {
+	routerIDValueObject, err := valueobject.NewID(routerID)
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	return a.routerNetworkUseCase.GetRouter(routerIDValueObject)
@@ -49,20 +49,20 @@ func parseRouterNetworkArgs(
 	address string,
 	name string,
 	cidr int,
-) (valueobject.RouterID, valueobject.Network, error) {
-	routerIDValueObject, err := valueobject.NewRouterID(routerID)
+) (valueobject.ID, valueobject.Network, error) {
+	routerIDValueObject, err := valueobject.NewID(routerID)
 	if err != nil {
-		return valueobject.RouterID{}, valueobject.Network{}, err
+		return valueobject.ID{}, valueobject.Network{}, err
 	}
 
 	ipValueObject, err := valueobject.NewIP(address)
 	if err != nil {
-		return valueobject.RouterID{}, valueobject.Network{}, err
+		return valueobject.ID{}, valueobject.Network{}, err
 	}
 
 	networkValueObject, err := valueobject.NewNetwork(ipValueObject, name, cidr)
 	if err != nil {
-		return valueobject.RouterID{}, valueobject.Network{}, err
+		return valueobject.ID{}, valueobject.Network{}, err
 	}
 
 	return routerIDValueObject, networkValueObject, nil

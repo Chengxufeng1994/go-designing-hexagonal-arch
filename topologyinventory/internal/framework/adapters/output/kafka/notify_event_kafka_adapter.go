@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	outputport "topologyinventory/internal/application/ports/output"
 	kafkago "github.com/segmentio/kafka-go"
+	outputport "topologyinventory/internal/application/ports/output"
 )
 
 const (

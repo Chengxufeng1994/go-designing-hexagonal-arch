@@ -1,24 +1,36 @@
 package specification
 
 import (
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/exception"
 	"topologyinventory/internal/domain/valueobject"
 )
 
 type RouterTypeSpecification struct {
-	AbstractSpecification[entity.Router]
+	BaseAbstractSpecification[any]
 }
 
-var _ Specification[entity.Router] = (*RouterTypeSpecification)(nil)
+var _ Specification[any] = (*RouterTypeSpecification)(nil)
 
 func NewRouterTypeSpecification() RouterTypeSpecification {
 	spec := RouterTypeSpecification{}
-	spec.AbstractSpecification = NewAbstractSpecification[entity.Router](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[any](&spec)
 	return spec
 }
 
-func (s RouterTypeSpecification) IsSatisfiedBy(router entity.Router) bool {
-	routerType := router.GetRouterType()
+func (s RouterTypeSpecification) IsSatisfiedBy(router any) bool {
+	routerType, ok := routerType(router)
+	if !ok {
+		return false
+	}
+
 	return routerType.Equal(valueobject.RouterTypeEdge) ||
 		routerType.Equal(valueobject.RouterTypeCore)
+}
+
+func (s RouterTypeSpecification) Check(router any) error {
+	if s.IsSatisfiedBy(router) {
+		return nil
+	}
+
+	return exception.NewGenericSpecificationError("router type is invalid")
 }

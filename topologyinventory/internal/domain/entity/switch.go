@@ -2,65 +2,65 @@ package entity
 
 import (
 	"fmt"
-
 	"topologyinventory/internal/domain/valueobject"
 )
 
 type Switch struct {
-	switchType valueobject.SwitchType
-	switchID   valueobject.SwitchID
-	networks   []valueobject.Network
-	address    valueobject.IP
+	Equipment
+	SwitchType     valueobject.SwitchType
+	SwitchNetworks []valueobject.Network
 }
 
 func NewSwitch(
+	id valueobject.ID,
+	vendor valueobject.Vendor,
+	model valueobject.Model,
+	ip valueobject.IP,
+	location valueobject.Location,
 	switchType valueobject.SwitchType,
-	switchID valueobject.SwitchID,
 	networks []valueobject.Network,
-	address valueobject.IP,
 ) Switch {
 	return Switch{
-		switchType: switchType,
-		switchID:   switchID,
-		networks:   append([]valueobject.Network{}, networks...),
-		address:    address,
+		Equipment:      NewEquipment(id, vendor, model, ip, location),
+		SwitchType:     switchType,
+		SwitchNetworks: append([]valueobject.Network{}, networks...),
 	}
 }
 
-func (s Switch) AddNetwork(network valueobject.Network, router Router) Switch {
-	newNetworks := append([]valueobject.Network{}, router.RetrieveNetworks()...)
-	newNetworks = append(newNetworks, network)
+func (s *Switch) AddNetworkToSwitch(network valueobject.Network) bool {
+	s.SwitchNetworks = append(s.SwitchNetworks, network)
+	return true
+}
 
-	return Switch{
-		switchType: s.switchType,
-		switchID:   s.switchID,
-		networks:   newNetworks,
-		address:    s.address,
+func (s *Switch) RemoveNetworkFromSwitch(network valueobject.Network) bool {
+	for index, existing := range s.SwitchNetworks {
+		if existing == network {
+			s.SwitchNetworks = append(s.SwitchNetworks[:index], s.SwitchNetworks[index+1:]...)
+			return true
+		}
 	}
-}
 
-func (s Switch) GetSwitchType() valueobject.SwitchType {
-	return s.switchType
-}
-
-func (s Switch) GetSwitchID() valueobject.SwitchID {
-	return s.switchID
-}
-
-func (s Switch) GetNetworks() []valueobject.Network {
-	return append([]valueobject.Network{}, s.networks...)
-}
-
-func (s Switch) GetAddress() valueobject.IP {
-	return s.address
+	return false
 }
 
 func (s Switch) String() string {
 	return fmt.Sprintf(
-		"Switch {\n  switchType = %s\n  switchId = %s\n  networks = %v\n  address = %s\n}",
-		s.switchType.String(),
-		s.switchID.String(),
-		s.networks,
-		s.address.String(),
+		"Switch {\n  switchType = %s\n  switchId = %s\n}",
+		s.SwitchType.String(),
+		s.ID.String(),
+	)
+}
+
+func GetSwitchTypePredicate(switchType valueobject.SwitchType) Predicate[Switch] {
+	return EqualPredicate(
+		func(s Switch) valueobject.SwitchType { return s.SwitchType },
+		switchType,
+	)
+}
+
+func GetNetworkProtocolPredicate(protocol valueobject.Protocol) Predicate[valueobject.Network] {
+	return EqualPredicate(
+		func(network valueobject.Network) valueobject.Protocol { return network.NetworkAddress.Protocol },
+		protocol,
 	)
 }

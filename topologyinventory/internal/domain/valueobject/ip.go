@@ -5,16 +5,16 @@ import (
 	"fmt"
 )
 
-var ErrInvalidIP = errors.New("invalid ip")
+var ErrEmptyIPAddress = errors.New("empty IP address")
 
 type IP struct {
-	Address  string
-	Protocol Protocol
+	IPAddress string
+	Protocol  Protocol
 }
 
 func NewIP(address string) (IP, error) {
 	if address == "" {
-		return IP{}, ErrInvalidIP
+		return IP{}, ErrEmptyIPAddress
 	}
 
 	protocol := ProtocolIPV6
@@ -23,19 +23,19 @@ func NewIP(address string) (IP, error) {
 	}
 
 	return IP{
-		Address:  address,
-		Protocol: protocol,
+		IPAddress: address,
+		Protocol:  protocol,
 	}, nil
 }
 
 func (ip IP) String() string {
 	return fmt.Sprintf(
 		"IP {\n  address = %s\n  protocol = %s\n}",
-		ip.Address,
+		ip.IPAddress,
 		ip.Protocol.String(),
 	)
 }
 
 func (ip IP) Value() string {
-	return ip.Address
+	return ip.IPAddress
 }

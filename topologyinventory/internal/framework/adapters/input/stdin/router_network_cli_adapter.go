@@ -28,41 +28,41 @@ func NewRouterNetworkCLIAdapter(
 func (a RouterNetworkCLIAdapter) HandleAddNetwork(
 	reader io.Reader,
 	writer io.Writer,
-) (entity.Router, error) {
+) (entity.EdgeRouter, error) {
 	scanner := bufio.NewScanner(reader)
 
 	routerID, err := promptLine(scanner, writer, "Please inform the Router ID:")
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	address, err := promptLine(scanner, writer, "Please inform the IP address:")
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	name, err := promptLine(scanner, writer, "Please inform the Network Name:")
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	cidrText, err := promptLine(scanner, writer, "Please inform the CIDR:")
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	cidr, err := strconv.Atoi(cidrText)
 	if err != nil {
-		return entity.Router{}, fmt.Errorf("invalid cidr: %w", err)
+		return entity.EdgeRouter{}, fmt.Errorf("invalid cidr: %w", err)
 	}
 
 	router, err := a.BaseRouterNetworkAdapter.AddNetworkToRouter(routerID, address, name, cidr)
 	if err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	if err := json.NewEncoder(writer).Encode(mappers.RouterJSONFileMapper{}.ToJSON(router)); err != nil {
-		return entity.Router{}, err
+		return entity.EdgeRouter{}, err
 	}
 
 	return router, nil

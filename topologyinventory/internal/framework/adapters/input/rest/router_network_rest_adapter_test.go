@@ -12,34 +12,39 @@ import (
 )
 
 type stubRouterNetworkUseCase struct {
-	capturedRouterID valueobject.RouterID
+	capturedRouterID valueobject.ID
 	capturedNetwork  valueobject.Network
-	router           entity.Router
+	router           entity.EdgeRouter
 	err              error
 }
 
 func (s *stubRouterNetworkUseCase) AddNetworkToRouter(
-	routerID valueobject.RouterID,
+	routerID valueobject.ID,
 	network valueobject.Network,
-) (entity.Router, error) {
+) (entity.EdgeRouter, error) {
 	s.capturedRouterID = routerID
 	s.capturedNetwork = network
 	return s.router, s.err
 }
 
 func (s *stubRouterNetworkUseCase) GetRouter(
-	routerID valueobject.RouterID,
-) (entity.Router, error) {
+	routerID valueobject.ID,
+) (entity.EdgeRouter, error) {
 	s.capturedRouterID = routerID
 	return s.router, s.err
 }
 
 func TestRouterNetworkRESTAdapterHandler(t *testing.T) {
-	routerID, _ := valueobject.NewRouterID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
-	routerType, _ := valueobject.NewRouterType("EDGE")
-
+	routerID, _ := valueobject.NewID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
 	useCase := &stubRouterNetworkUseCase{
-		router: entity.NewRouter(routerType, routerID),
+		router: entity.NewEdgeRouter(
+			routerID,
+			restTestVendor(),
+			restTestModel(),
+			restTestIP(),
+			restTestLocation(),
+			map[valueobject.ID]entity.Switch{},
+		),
 	}
 
 	adapter := adapterrest.NewRouterNetworkRESTAdapter(useCase)
@@ -61,8 +66,8 @@ func TestRouterNetworkRESTAdapterHandler(t *testing.T) {
 		t.Fatalf("unexpected router id %q", useCase.capturedRouterID.String())
 	}
 
-	if useCase.capturedNetwork.Address.Value() != "20.0.0.0" {
-		t.Fatalf("unexpected network address %q", useCase.capturedNetwork.Address.Value())
+	if useCase.capturedNetwork.NetworkAddress.Value() != "20.0.0.0" {
+		t.Fatalf("unexpected network address %q", useCase.capturedNetwork.NetworkAddress.Value())
 	}
 
 	var response struct {
@@ -97,11 +102,16 @@ func TestRouterNetworkRESTAdapterHandlerInvalidCIDR(t *testing.T) {
 }
 
 func TestRouterNetworkRESTAdapterHandleGetRouter(t *testing.T) {
-	routerID, _ := valueobject.NewRouterID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
-	routerType, _ := valueobject.NewRouterType("EDGE")
-
+	routerID, _ := valueobject.NewID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
 	useCase := &stubRouterNetworkUseCase{
-		router: entity.NewRouter(routerType, routerID),
+		router: entity.NewEdgeRouter(
+			routerID,
+			restTestVendor(),
+			restTestModel(),
+			restTestIP(),
+			restTestLocation(),
+			map[valueobject.ID]entity.Switch{},
+		),
 	}
 
 	adapter := adapterrest.NewRouterNetworkRESTAdapter(useCase)
