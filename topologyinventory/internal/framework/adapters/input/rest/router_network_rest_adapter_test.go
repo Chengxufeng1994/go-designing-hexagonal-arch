@@ -2,6 +2,7 @@ package rest_test
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -11,43 +12,89 @@ import (
 	adapterrest "topologyinventory/internal/framework/adapters/input/rest"
 )
 
-type stubRouterNetworkUseCase struct {
+type stubEdgeRouterStore struct {
 	capturedRouterID valueobject.ID
-	capturedNetwork  valueobject.Network
+	persistedRouter  entity.EdgeRouter
 	router           entity.EdgeRouter
-	err              error
+	fetchErr         error
+	persistErr       error
 }
 
-func (s *stubRouterNetworkUseCase) AddNetworkToRouter(
+func (s *stubEdgeRouterStore) FetchRouterByID(
 	routerID valueobject.ID,
+) (entity.EdgeRouter, error) {
+	s.capturedRouterID = routerID
+	return s.router, s.fetchErr
+}
+
+func (s *stubEdgeRouterStore) PersistRouter(router entity.EdgeRouter) error {
+	s.persistedRouter = router
+	return s.persistErr
+}
+
+type stubNetworkManagementUseCase struct {
+	capturedAddress valueobject.IP
+	capturedName    string
+	capturedCIDR    int
+	createErr       error
+}
+
+func (s *stubNetworkManagementUseCase) CreateNetwork(
+	networkAddress valueobject.IP,
+	networkName string,
+	networkCIDR int,
+) (valueobject.Network, error) {
+	s.capturedAddress = networkAddress
+	s.capturedName = networkName
+	s.capturedCIDR = networkCIDR
+	if s.createErr != nil {
+		return valueobject.Network{}, s.createErr
+	}
+
+	return valueobject.NewNetwork(networkAddress, networkName, networkCIDR)
+}
+
+func (s *stubNetworkManagementUseCase) AddNetworkToSwitch(
 	network valueobject.Network,
-) (entity.EdgeRouter, error) {
-	s.capturedRouterID = routerID
-	s.capturedNetwork = network
-	return s.router, s.err
+	networkSwitch entity.Switch,
+) entity.Switch {
+	networkSwitch.AddNetworkToSwitch(network)
+	return networkSwitch
 }
 
-func (s *stubRouterNetworkUseCase) GetRouter(
-	routerID valueobject.ID,
-) (entity.EdgeRouter, error) {
-	s.capturedRouterID = routerID
-	return s.router, s.err
+func (s *stubNetworkManagementUseCase) RemoveNetworkFromSwitch(
+	network valueobject.Network,
+	networkSwitch entity.Switch,
+) entity.Switch {
+	networkSwitch.RemoveNetworkFromSwitch(network)
+	return networkSwitch
 }
 
 func TestRouterNetworkRESTAdapterHandler(t *testing.T) {
 	routerID, _ := valueobject.NewID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
-	useCase := &stubRouterNetworkUseCase{
+	switchID, _ := valueobject.NewID("aaaaaaaa-1111-1111-1111-111111111111")
+	networkSwitch := entity.NewSwitch(
+		switchID,
+		restTestVendor(),
+		restTestModel(),
+		restTestIP(),
+		restTestLocation(),
+		valueobject.SwitchTypeLayer2,
+		nil,
+	)
+	store := &stubEdgeRouterStore{
 		router: entity.NewEdgeRouter(
 			routerID,
 			restTestVendor(),
 			restTestModel(),
 			restTestIP(),
 			restTestLocation(),
-			map[valueobject.ID]entity.Switch{},
+			map[valueobject.ID]entity.Switch{switchID: networkSwitch},
 		),
 	}
+	networkManagementUseCase := &stubNetworkManagementUseCase{}
 
-	adapter := adapterrest.NewRouterNetworkRESTAdapter(useCase)
+	adapter := adapterrest.NewRouterNetworkRESTAdapter(store, networkManagementUseCase, nil)
 
 	req := httptest.NewRequest(
 		http.MethodPost,
@@ -62,12 +109,24 @@ func TestRouterNetworkRESTAdapterHandler(t *testing.T) {
 		t.Fatalf("expected status %d, got %d", http.StatusOK, recorder.Code)
 	}
 
-	if useCase.capturedRouterID.String() != "ca23800e-9b5a-11eb-a8b3-0242ac130003" {
-		t.Fatalf("unexpected router id %q", useCase.capturedRouterID.String())
+	if store.capturedRouterID.String() != "ca23800e-9b5a-11eb-a8b3-0242ac130003" {
+		t.Fatalf("unexpected router id %q", store.capturedRouterID.String())
 	}
 
-	if useCase.capturedNetwork.NetworkAddress.Value() != "20.0.0.0" {
-		t.Fatalf("unexpected network address %q", useCase.capturedNetwork.NetworkAddress.Value())
+	if networkManagementUseCase.capturedAddress.Value() != "20.0.0.0" {
+		t.Fatalf("unexpected network address %q", networkManagementUseCase.capturedAddress.Value())
+	}
+
+	if networkManagementUseCase.capturedName != "Marketing" {
+		t.Fatalf("unexpected network name %q", networkManagementUseCase.capturedName)
+	}
+
+	if networkManagementUseCase.capturedCIDR != 8 {
+		t.Fatalf("unexpected cidr %d", networkManagementUseCase.capturedCIDR)
+	}
+
+	if len(store.persistedRouter.Switches[switchID].SwitchNetworks) != 1 {
+		t.Fatalf("expected persisted router to contain added network")
 	}
 
 	var response struct {
@@ -84,8 +143,11 @@ func TestRouterNetworkRESTAdapterHandler(t *testing.T) {
 }
 
 func TestRouterNetworkRESTAdapterHandlerInvalidCIDR(t *testing.T) {
-	useCase := &stubRouterNetworkUseCase{}
-	adapter := adapterrest.NewRouterNetworkRESTAdapter(useCase)
+	adapter := adapterrest.NewRouterNetworkRESTAdapter(
+		&stubEdgeRouterStore{},
+		&stubNetworkManagementUseCase{},
+		nil,
+	)
 
 	req := httptest.NewRequest(
 		http.MethodPost,
@@ -103,7 +165,7 @@ func TestRouterNetworkRESTAdapterHandlerInvalidCIDR(t *testing.T) {
 
 func TestRouterNetworkRESTAdapterHandleGetRouter(t *testing.T) {
 	routerID, _ := valueobject.NewID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
-	useCase := &stubRouterNetworkUseCase{
+	store := &stubEdgeRouterStore{
 		router: entity.NewEdgeRouter(
 			routerID,
 			restTestVendor(),
@@ -114,7 +176,11 @@ func TestRouterNetworkRESTAdapterHandleGetRouter(t *testing.T) {
 		),
 	}
 
-	adapter := adapterrest.NewRouterNetworkRESTAdapter(useCase)
+	adapter := adapterrest.NewRouterNetworkRESTAdapter(
+		store,
+		&stubNetworkManagementUseCase{},
+		nil,
+	)
 
 	req := httptest.NewRequest(
 		http.MethodGet,
@@ -129,8 +195,8 @@ func TestRouterNetworkRESTAdapterHandleGetRouter(t *testing.T) {
 		t.Fatalf("expected status %d, got %d", http.StatusOK, recorder.Code)
 	}
 
-	if useCase.capturedRouterID.String() != "ca23800e-9b5a-11eb-a8b3-0242ac130003" {
-		t.Fatalf("unexpected router id %q", useCase.capturedRouterID.String())
+	if store.capturedRouterID.String() != "ca23800e-9b5a-11eb-a8b3-0242ac130003" {
+		t.Fatalf("unexpected router id %q", store.capturedRouterID.String())
 	}
 
 	var response struct {
@@ -143,5 +209,48 @@ func TestRouterNetworkRESTAdapterHandleGetRouter(t *testing.T) {
 
 	if response.RouterID != "ca23800e-9b5a-11eb-a8b3-0242ac130003" {
 		t.Fatalf("unexpected response router id %q", response.RouterID)
+	}
+}
+
+func TestRouterNetworkRESTAdapterPropagatesCreateNetworkError(t *testing.T) {
+	routerID, _ := valueobject.NewID("ca23800e-9b5a-11eb-a8b3-0242ac130003")
+	switchID, _ := valueobject.NewID("aaaaaaaa-1111-1111-1111-111111111111")
+	store := &stubEdgeRouterStore{
+		router: entity.NewEdgeRouter(
+			routerID,
+			restTestVendor(),
+			restTestModel(),
+			restTestIP(),
+			restTestLocation(),
+			map[valueobject.ID]entity.Switch{
+				switchID: entity.NewSwitch(
+					switchID,
+					restTestVendor(),
+					restTestModel(),
+					restTestIP(),
+					restTestLocation(),
+					valueobject.SwitchTypeLayer2,
+					nil,
+				),
+			},
+		),
+	}
+	adapter := adapterrest.NewRouterNetworkRESTAdapter(
+		store,
+		&stubNetworkManagementUseCase{createErr: errors.New("boom")},
+		nil,
+	)
+
+	req := httptest.NewRequest(
+		http.MethodPost,
+		"/network/add?routerId=ca23800e-9b5a-11eb-a8b3-0242ac130003&address=20.0.0.0&name=Marketing&cidr=8",
+		nil,
+	)
+	recorder := httptest.NewRecorder()
+
+	adapter.HandleAddNetwork(recorder, req)
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("expected status %d, got %d", http.StatusBadRequest, recorder.Code)
 	}
 }

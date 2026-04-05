@@ -40,7 +40,10 @@ func entityTestSwitchType() valueobject.SwitchType {
 	return switchType
 }
 
-func mustEntityNetwork(t interface{ Helper(); Fatalf(string, ...any) }, address, name string, cidr int) valueobject.Network {
+func mustEntityNetwork(t interface {
+	Helper()
+	Fatalf(string, ...any)
+}, address, name string, cidr int) valueobject.Network {
 	t.Helper()
 	ip, err := valueobject.NewIP(address)
 	if err != nil {

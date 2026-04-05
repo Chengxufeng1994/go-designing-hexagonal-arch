@@ -8,7 +8,6 @@ import (
 	"runtime"
 	"sync"
 
-	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/domain/entity"
 	"topologyinventory/internal/domain/valueobject"
 	jsondto "topologyinventory/internal/framework/adapters/output/file/json"
@@ -16,8 +15,6 @@ import (
 )
 
 var ErrRouterNotFound = errors.New("router not found")
-
-var _ outputport.RouterNetworkOutputPort = (*RouterNetworkFileAdapter)(nil)
 
 var (
 	routerNetworkFileAdapterInstance *RouterNetworkFileAdapter

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/application/usecases"
 	inputadapter "topologyinventory/internal/framework/adapters/input"
 	"topologyinventory/internal/framework/adapters/output/file/mappers"
@@ -15,10 +16,16 @@ type RouterNetworkRESTAdapter struct {
 }
 
 func NewRouterNetworkRESTAdapter(
-	routerNetworkUseCase usecases.RouterNetworkUseCase,
+	routerStore inputadapter.EdgeRouterStore,
+	networkManagementUseCase usecases.NetworkManagementUseCase,
+	notifyOutputPort outputport.NotifyEventOutputPort,
 ) RouterNetworkRESTAdapter {
 	return RouterNetworkRESTAdapter{
-		BaseRouterNetworkAdapter: inputadapter.NewBaseRouterNetworkAdapter(routerNetworkUseCase),
+		BaseRouterNetworkAdapter: inputadapter.NewBaseRouterNetworkAdapterWithNotify(
+			routerStore,
+			networkManagementUseCase,
+			notifyOutputPort,
+		),
 	}
 }
 

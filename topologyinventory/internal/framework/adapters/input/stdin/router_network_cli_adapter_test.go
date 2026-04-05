@@ -12,27 +12,62 @@ import (
 	adapterinput "topologyinventory/internal/framework/adapters/input/stdin"
 )
 
-type stubRouterNetworkUseCase struct {
+type stubEdgeRouterStore struct {
 	capturedRouterID valueobject.ID
-	capturedNetwork  valueobject.Network
+	persistedRouter  entity.EdgeRouter
 	router           entity.EdgeRouter
-	err              error
+	fetchErr         error
+	persistErr       error
 }
 
-func (s *stubRouterNetworkUseCase) AddNetworkToRouter(
+func (s *stubEdgeRouterStore) FetchRouterByID(
 	routerID valueobject.ID,
+) (entity.EdgeRouter, error) {
+	s.capturedRouterID = routerID
+	return s.router, s.fetchErr
+}
+
+func (s *stubEdgeRouterStore) PersistRouter(router entity.EdgeRouter) error {
+	s.persistedRouter = router
+	return s.persistErr
+}
+
+type stubNetworkManagementUseCase struct {
+	capturedAddress valueobject.IP
+	capturedName    string
+	capturedCIDR    int
+	createErr       error
+}
+
+func (s *stubNetworkManagementUseCase) CreateNetwork(
+	networkAddress valueobject.IP,
+	networkName string,
+	networkCIDR int,
+) (valueobject.Network, error) {
+	s.capturedAddress = networkAddress
+	s.capturedName = networkName
+	s.capturedCIDR = networkCIDR
+	if s.createErr != nil {
+		return valueobject.Network{}, s.createErr
+	}
+
+	return valueobject.NewNetwork(networkAddress, networkName, networkCIDR)
+}
+
+func (s *stubNetworkManagementUseCase) AddNetworkToSwitch(
 	network valueobject.Network,
-) (entity.EdgeRouter, error) {
-	s.capturedRouterID = routerID
-	s.capturedNetwork = network
-	return s.router, s.err
+	networkSwitch entity.Switch,
+) entity.Switch {
+	networkSwitch.AddNetworkToSwitch(network)
+	return networkSwitch
 }
 
-func (s *stubRouterNetworkUseCase) GetRouter(
-	routerID valueobject.ID,
-) (entity.EdgeRouter, error) {
-	s.capturedRouterID = routerID
-	return s.router, s.err
+func (s *stubNetworkManagementUseCase) RemoveNetworkFromSwitch(
+	network valueobject.Network,
+	networkSwitch entity.Switch,
+) entity.Switch {
+	networkSwitch.RemoveNetworkFromSwitch(network)
+	return networkSwitch
 }
 
 func TestRouterNetworkCLIAdapter(t *testing.T) {
@@ -78,8 +113,30 @@ func TestRouterNetworkCLIAdapter(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			useCase := &stubRouterNetworkUseCase{}
-			cli := adapterinput.NewRouterNetworkCLIAdapter(useCase)
+			routerID, _ := valueobject.NewID("11111111-1111-1111-1111-111111111111")
+			switchID, _ := valueobject.NewID("aaaaaaaa-1111-1111-1111-111111111111")
+			store := &stubEdgeRouterStore{
+				router: entity.NewEdgeRouter(
+					routerID,
+					stdinTestVendor(),
+					stdinTestModel(),
+					stdinTestIP(),
+					stdinTestLocation(),
+					map[valueobject.ID]entity.Switch{
+						switchID: entity.NewSwitch(
+							switchID,
+							stdinTestVendor(),
+							stdinTestModel(),
+							stdinTestIP(),
+							stdinTestLocation(),
+							valueobject.SwitchTypeLayer2,
+							nil,
+						),
+					},
+				),
+			}
+			networkManagementUseCase := &stubNetworkManagementUseCase{}
+			cli := adapterinput.NewRouterNetworkCLIAdapter(store, networkManagementUseCase)
 			input := bytes.NewBufferString(tt.input)
 			output := &bytes.Buffer{}
 
@@ -99,27 +156,27 @@ func TestRouterNetworkCLIAdapter(t *testing.T) {
 				return
 			}
 
-			if useCase.capturedRouterID.String() != tt.wantRouterID {
+			if store.capturedRouterID.String() != tt.wantRouterID {
 				t.Fatalf(
 					"expected router id %q, got %q",
 					tt.wantRouterID,
-					useCase.capturedRouterID.String(),
+					store.capturedRouterID.String(),
 				)
 			}
 
-			if useCase.capturedNetwork.NetworkAddress.Value() != tt.wantAddress {
+			if networkManagementUseCase.capturedAddress.Value() != tt.wantAddress {
 				t.Fatalf(
 					"expected address %q, got %q",
 					tt.wantAddress,
-					useCase.capturedNetwork.NetworkAddress.Value(),
+					networkManagementUseCase.capturedAddress.Value(),
 				)
 			}
 
-			if useCase.capturedNetwork.NetworkCidr != tt.wantCIDR {
+			if networkManagementUseCase.capturedCIDR != tt.wantCIDR {
 				t.Fatalf(
 					"expected cidr %d, got %d",
 					tt.wantCIDR,
-					useCase.capturedNetwork.NetworkCidr,
+					networkManagementUseCase.capturedCIDR,
 				)
 			}
 

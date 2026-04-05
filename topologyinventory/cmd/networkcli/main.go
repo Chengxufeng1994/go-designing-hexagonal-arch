@@ -11,8 +11,10 @@ import (
 
 func main() {
 	fileAdapter := adapteroutput.NewRouterNetworkFileAdapter()
-	routerNetworkUseCase := inputport.NewRouterNetworkInputPort(fileAdapter)
-	cli := adapterinput.NewRouterNetworkCLIAdapter(routerNetworkUseCase)
+	cli := adapterinput.NewRouterNetworkCLIAdapter(
+		fileAdapter,
+		inputport.NewNetworkManagementInputPort(),
+	)
 
 	if _, err := cli.HandleAddNetwork(os.Stdin, os.Stdout); err != nil {
 		log.Fatal(err)

@@ -18,10 +18,14 @@ type RouterNetworkCLIAdapter struct {
 }
 
 func NewRouterNetworkCLIAdapter(
-	routerNetworkUseCase usecases.RouterNetworkUseCase,
+	routerStore inputadapter.EdgeRouterStore,
+	networkManagementUseCase usecases.NetworkManagementUseCase,
 ) RouterNetworkCLIAdapter {
 	return RouterNetworkCLIAdapter{
-		BaseRouterNetworkAdapter: inputadapter.NewBaseRouterNetworkAdapter(routerNetworkUseCase),
+		BaseRouterNetworkAdapter: inputadapter.NewBaseRouterNetworkAdapter(
+			routerStore,
+			networkManagementUseCase,
+		),
 	}
 }
 

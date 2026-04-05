@@ -18,14 +18,14 @@ func main() {
 	}
 
 	websocketInputAdapter := inputwebsocket.NewNotifyEventWebSocketAdapter()
-	routerNetworkUseCase := inputport.NewRouterNetworkInputPortWithNotify(
+	restAdapter := adapterinput.NewRouterNetworkRESTAdapter(
 		sqliteAdapter,
+		inputport.NewNetworkManagementInputPort(),
 		outputkafka.NewNotifyEventKafkaAdapter(
 			outputkafka.DefaultConfig(),
 			websocketInputAdapter,
 		),
 	)
-	restAdapter := adapterinput.NewRouterNetworkRESTAdapter(routerNetworkUseCase)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/network/add", restAdapter.HandleAddNetwork)
 	mux.HandleFunc("/network/get", restAdapter.HandleGetRouter)

@@ -8,7 +8,6 @@ import (
 	"runtime"
 	"strings"
 
-	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/domain/entity"
 	"topologyinventory/internal/domain/valueobject"
 	"topologyinventory/internal/framework/adapters/output/sqlite/data"
@@ -18,8 +17,6 @@ import (
 )
 
 var ErrRouterNotFound = errors.New("router not found")
-
-var _ outputport.RouterNetworkOutputPort = (*RouterNetworkSQLiteAdapter)(nil)
 
 type RouterNetworkSQLiteAdapter struct {
 	db *sql.DB
