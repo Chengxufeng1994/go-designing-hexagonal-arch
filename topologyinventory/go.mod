@@ -6,6 +6,7 @@ require (
 	github.com/daixiang0/gci v0.14.0
 	github.com/golangci/golangci-lint/v2 v2.11.4
 	github.com/google/uuid v1.6.0
+	github.com/gorilla/mux v1.8.1
 	github.com/gorilla/websocket v1.5.3
 	github.com/segmentio/golines v0.13.0
 	github.com/segmentio/kafka-go v0.4.50

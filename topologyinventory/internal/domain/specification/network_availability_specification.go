@@ -6,13 +6,13 @@ import (
 )
 
 type NetworkAvailabilitySpecification struct {
-	BaseAbstractSpecification[any]
+	BaseAbstractSpecification[NetworkHolder]
 	address valueobject.IP
 	name    string
 	cidr    int
 }
 
-var _ Specification[any] = (*NetworkAvailabilitySpecification)(nil)
+var _ Specification[NetworkHolder] = (*NetworkAvailabilitySpecification)(nil)
 
 func NewNetworkAvailabilitySpecification(
 	address valueobject.IP,
@@ -24,17 +24,12 @@ func NewNetworkAvailabilitySpecification(
 		name:    name,
 		cidr:    cidr,
 	}
-	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[any](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[NetworkHolder](&spec)
 	return spec
 }
 
-func (s NetworkAvailabilitySpecification) IsSatisfiedBy(networkSwitch any) bool {
-	networks, ok := switchNetworks(networkSwitch)
-	if !ok {
-		return false
-	}
-
-	for _, network := range networks {
+func (s NetworkAvailabilitySpecification) IsSatisfiedBy(networkSwitch NetworkHolder) bool {
+	for _, network := range networkSwitch.GetSwitchNetworks() {
 		if network.NetworkAddress == s.address &&
 			network.NetworkName == s.name &&
 			network.NetworkCidr == s.cidr {
@@ -44,10 +39,9 @@ func (s NetworkAvailabilitySpecification) IsSatisfiedBy(networkSwitch any) bool 
 	return true
 }
 
-func (s NetworkAvailabilitySpecification) Check(networkSwitch any) error {
+func (s NetworkAvailabilitySpecification) Check(networkSwitch NetworkHolder) error {
 	if s.IsSatisfiedBy(networkSwitch) {
 		return nil
 	}
-
 	return exception.NewGenericSpecificationError("network already exists")
 }

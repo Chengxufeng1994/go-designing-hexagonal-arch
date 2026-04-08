@@ -1,49 +1,34 @@
 package specification
 
 import (
-	"reflect"
 	"topologyinventory/internal/domain/exception"
+	"topologyinventory/internal/domain/valueobject"
 )
 
 type SameCountrySpecification struct {
-	BaseAbstractSpecification[any]
-	equipment any
+	BaseAbstractSpecification[EquipmentReader]
+	equipment EquipmentReader
 }
 
-var _ AbstractSpecification[any] = (*SameCountrySpecification)(nil)
+var _ AbstractSpecification[EquipmentReader] = (*SameCountrySpecification)(nil)
 
-func NewSameCountrySpecification(equipment any) SameCountrySpecification {
+func NewSameCountrySpecification(equipment EquipmentReader) SameCountrySpecification {
 	spec := SameCountrySpecification{equipment: equipment}
-	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[any](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[EquipmentReader](&spec)
 	return spec
 }
 
-func (s SameCountrySpecification) IsSatisfiedBy(candidate any) bool {
-	kind := reflect.TypeOf(candidate)
-	for kind != nil && kind.Kind() == reflect.Pointer {
-		kind = kind.Elem()
-	}
-	if kind != nil && kind.Name() == "CoreRouter" {
+func (s SameCountrySpecification) IsSatisfiedBy(candidate EquipmentReader) bool {
+	// Core routers may be added regardless of country — matches Java's instanceof CoreRouter check.
+	if rr, ok := candidate.(RouterReader); ok && rr.GetRouterType() == valueobject.RouterTypeCore {
 		return true
 	}
-
-	left, ok := locationCountry(s.equipment)
-	if !ok {
-		return false
-	}
-
-	right, ok := locationCountry(candidate)
-	if !ok {
-		return false
-	}
-
-	return left == right
+	return s.equipment.GetLocation().Country == candidate.GetLocation().Country
 }
 
-func (s SameCountrySpecification) Check(candidate any) error {
+func (s SameCountrySpecification) Check(candidate EquipmentReader) error {
 	if s.IsSatisfiedBy(candidate) {
 		return nil
 	}
-
 	return exception.NewGenericSpecificationError("the equipments should be in the same country")
 }

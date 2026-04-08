@@ -2,6 +2,7 @@ package entity
 
 import (
 	"errors"
+	"maps"
 
 	"topologyinventory/internal/domain/specification"
 	"topologyinventory/internal/domain/valueobject"
@@ -15,7 +16,7 @@ var (
 )
 
 type CoreRouter struct {
-	Router
+	RouterBase
 	Routers map[valueobject.ID]Router
 }
 
@@ -32,57 +33,55 @@ func NewCoreRouter(
 	}
 
 	return CoreRouter{
-		Router:  NewRouter(id, vendor, model, ip, location, valueobject.RouterTypeCore),
-		Routers: routers,
+		RouterBase: NewRouter(id, vendor, model, ip, location, valueobject.RouterTypeCore),
+		Routers:    routers,
 	}
+}
+
+func (r CoreRouter) GetRouterCount() int {
+	return len(r.Routers)
 }
 
 func (r CoreRouter) GetRouters() map[valueobject.ID]Router {
 	cloned := make(map[valueobject.ID]Router, len(r.Routers))
-	for id, router := range r.Routers {
-		cloned[id] = router
-	}
+	maps.Copy(cloned, r.Routers)
 	return cloned
 }
 
 func (r *CoreRouter) AddRouter(anyRouter Router) error {
 	sameCountrySpec := specification.NewSameCountrySpecification(*r)
+	sameIPSpec := specification.NewSameIPSpecification(*r)
+
 	if err := sameCountrySpec.Check(anyRouter); err != nil {
 		return ErrRouterCountryMismatch
 	}
 
-	sameIPSpec := specification.NewSameIPSpecification(*r)
 	if err := sameIPSpec.Check(anyRouter); err != nil {
 		return ErrRouterIPConflict
 	}
 
-	r.Routers[anyRouter.ID] = anyRouter
+	r.Routers[anyRouter.GetID()] = anyRouter
 	return nil
 }
 
-func (r *CoreRouter) RemoveRouter(anyRouter any) (Router, error) {
-	var routerID valueobject.ID
+func (r *CoreRouter) RemoveRouter(anyRouter Router) (Router, error) {
+	emptyRouterSpec := specification.NewEmptyRouterSpecification()
+	emptySwitchSpec := specification.NewEmptySwitchSpecification()
 
 	switch router := anyRouter.(type) {
 	case CoreRouter:
-		routerID = router.ID
-		emptyRouterSpec := specification.NewEmptyRouterSpecification()
 		if err := emptyRouterSpec.Check(router); err != nil {
-			return Router{}, ErrRoutersNotEmpty
+			return nil, ErrRoutersNotEmpty
 		}
 	case EdgeRouter:
-		routerID = router.ID
-		emptySwitchSpec := specification.NewEmptySwitchSpecification()
 		if err := emptySwitchSpec.Check(router); err != nil {
-			return Router{}, ErrSwitchesNotEmpty
+			return nil, ErrSwitchesNotEmpty
 		}
-	case Router:
-		routerID = router.ID
 	default:
-		return Router{}, nil
+		return nil, nil
 	}
 
-	removed := r.Routers[routerID]
-	delete(r.Routers, routerID)
+	removed := r.Routers[anyRouter.GetID()]
+	delete(r.Routers, anyRouter.GetID())
 	return removed, nil
 }

@@ -1,62 +1,33 @@
 package service
 
 import (
-	"errors"
-	"fmt"
-
 	"topologyinventory/internal/domain/entity"
-	"topologyinventory/internal/domain/specification"
 	"topologyinventory/internal/domain/valueobject"
 )
 
-var (
-	ErrAddressAlreadyExists = errors.New("address already exists")
-	ErrNoSwitchAttached     = errors.New("edge router has no switches")
-	ErrNetworkLimitReached  = errors.New("switch network limit reached")
-)
+func FilterAndRetrieveNetworks(
+	networks []valueobject.Network,
+	networkPredicate entity.Predicate[valueobject.Network],
+) []valueobject.Network {
+	retrieved := make([]valueobject.Network, 0)
 
-func CreateNewNetwork(
-	router entity.EdgeRouter,
-	network valueobject.Network,
-) (entity.EdgeRouter, error) {
-	cidrSpec := specification.NewCIDRSpecification()
-	if err := cidrSpec.Check(network.NetworkCidr); err != nil {
-		return router, fmt.Errorf(
-			"%w: below %d",
-			valueobject.ErrInvalidCIDR,
-			specification.MinimumAllowedCIDR,
-		)
+	for _, network := range networks {
+		if networkPredicate(network) {
+			retrieved = append(retrieved, network)
+		}
 	}
 
-	switchID, networkSwitch, ok := primarySwitch(router)
-	if !ok {
-		return router, ErrNoSwitchAttached
-	}
-
-	availabilitySpec := specification.NewNetworkAvailabilitySpecification(
-		network.NetworkAddress,
-		network.NetworkName,
-		network.NetworkCidr,
-	)
-	amountSpec := specification.NewNetworkAmountSpecification()
-	if err := availabilitySpec.Check(networkSwitch); err != nil {
-		return router, ErrAddressAlreadyExists
-	}
-
-	if err := amountSpec.Check(networkSwitch); err != nil {
-		return router, ErrNetworkLimitReached
-	}
-
-	networkSwitch.AddNetworkToSwitch(network)
-	router.Switches[switchID] = networkSwitch
-
-	return router, nil
+	return retrieved
 }
 
-func primarySwitch(router entity.EdgeRouter) (valueobject.ID, entity.Switch, bool) {
-	for id, networkSwitch := range router.Switches {
-		return id, networkSwitch, true
+func FindNetwork(
+	networks []valueobject.Network,
+	networkPredicate entity.Predicate[valueobject.Network],
+) (valueobject.Network, bool) {
+	for _, network := range networks {
+		if networkPredicate(network) {
+			return network, true
+		}
 	}
-
-	return valueobject.ID{}, entity.Switch{}, false
+	return valueobject.Network{}, false
 }

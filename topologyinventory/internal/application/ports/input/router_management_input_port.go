@@ -1,6 +1,8 @@
 package input
 
 import (
+	"fmt"
+
 	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/application/usecases"
 	"topologyinventory/internal/domain/entity"
@@ -19,46 +21,79 @@ func NewRouterManagementInputPort(
 	return RouterManagementInputPort{outputPort: outputPort}
 }
 
-func (p RouterManagementInputPort) CreateRouter(
+func (inputPort RouterManagementInputPort) CreateRouter(
+	id valueobject.ID,
 	vendor valueobject.Vendor,
 	model valueobject.Model,
 	ip valueobject.IP,
 	location valueobject.Location,
 	routerType valueobject.RouterType,
-) entity.Router {
+) (entity.Router, error) {
 	switch routerType {
 	case valueobject.RouterTypeCore:
-		return entity.NewCoreRouter(valueobject.ID{}, vendor, model, ip, location, nil).Router
+		return entity.NewCoreRouter(id, vendor, model, ip, location, nil), nil
 	case valueobject.RouterTypeEdge:
-		return entity.NewEdgeRouter(valueobject.ID{}, vendor, model, ip, location, nil).Router
+		return entity.NewEdgeRouter(id, vendor, model, ip, location, nil), nil
 	default:
-		return entity.NewRouter(valueobject.ID{}, vendor, model, ip, location, routerType)
+		return entity.NewRouter(id, vendor, model, ip, location, routerType), nil
 	}
 }
 
-func (p RouterManagementInputPort) RetrieveRouter(
+func (inputPort RouterManagementInputPort) RemoveRouter(
 	id valueobject.ID,
 ) (entity.Router, error) {
-	return p.outputPort.RetrieveRouter(id)
+	return inputPort.outputPort.RemoveRouter(id)
 }
 
-func (p RouterManagementInputPort) PersistRouter(
+func (inputPort RouterManagementInputPort) RetrieveRouter(
+	id valueobject.ID,
+) (entity.Router, error) {
+	return inputPort.outputPort.RetrieveRouter(id)
+}
+
+func (inputPort RouterManagementInputPort) PersistRouter(
 	router entity.Router,
 ) (entity.Router, error) {
-	return p.outputPort.PersistRouter(router)
+	return inputPort.outputPort.PersistRouter(router)
 }
 
-func (p RouterManagementInputPort) AddRouterToCoreRouter(
-	router entity.Router,
-	coreRouter entity.CoreRouter,
+func (inputPort RouterManagementInputPort) AddRouterToCoreRouter(
+	router entity.Router, coreRouter entity.CoreRouter,
 ) (entity.CoreRouter, error) {
-	err := coreRouter.AddRouter(router)
-	return coreRouter, err
+	if err := coreRouter.AddRouter(router); err != nil {
+		return entity.CoreRouter{}, err
+	}
+
+	persisted, err := inputPort.PersistRouter(coreRouter)
+	if err != nil {
+		return entity.CoreRouter{}, err
+	}
+
+	coreRouter, ok := persisted.(entity.CoreRouter)
+	if !ok {
+		return entity.CoreRouter{}, fmt.Errorf("expected CoreRouter, got %T", persisted)
+	}
+
+	return coreRouter, nil
 }
 
-func (p RouterManagementInputPort) RemoveRouterFromCoreRouter(
-	router entity.Router,
-	coreRouter entity.CoreRouter,
+func (inputPort RouterManagementInputPort) RemoveRouterFromCoreRouter(
+	router entity.Router, coreRouter entity.CoreRouter,
 ) (entity.Router, error) {
-	return coreRouter.RemoveRouter(router)
+	removed, err := coreRouter.RemoveRouter(router)
+	if err != nil {
+		return nil, err
+	}
+
+	persisted, err := inputPort.PersistRouter(coreRouter)
+	if err != nil {
+		return entity.CoreRouter{}, err
+	}
+
+	coreRouter, ok := persisted.(entity.CoreRouter)
+	if !ok {
+		return entity.CoreRouter{}, fmt.Errorf("expected CoreRouter, got %T", persisted)
+	}
+
+	return removed, nil
 }

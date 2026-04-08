@@ -6,10 +6,25 @@ import (
 	"topologyinventory/internal/domain/valueobject"
 )
 
-type Router struct {
+// Router is the base interface for all router entities.
+type Router interface {
 	Equipment
+	GetRouterType() valueobject.RouterType
+}
+
+var (
+	_ Router = (*RouterBase)(nil)
+	_ Router = (*CoreRouter)(nil)
+	_ Router = (*EdgeRouter)(nil)
+)
+
+// RouterBase is the concrete base struct embedded by CoreRouter and EdgeRouter.
+type RouterBase struct {
+	EquipmentBase
 	RouterType valueobject.RouterType
 }
+
+func (r RouterBase) GetRouterType() valueobject.RouterType { return r.RouterType }
 
 func NewRouter(
 	id valueobject.ID,
@@ -18,14 +33,14 @@ func NewRouter(
 	ip valueobject.IP,
 	location valueobject.Location,
 	routerType valueobject.RouterType,
-) Router {
-	return Router{
-		Equipment:  NewEquipment(id, vendor, model, ip, location),
-		RouterType: routerType,
+) RouterBase {
+	return RouterBase{
+		EquipmentBase: NewEquipment(id, vendor, model, ip, location),
+		RouterType:    routerType,
 	}
 }
 
-func (r Router) String() string {
+func (r RouterBase) String() string {
 	return fmt.Sprintf(
 		"Router {\n  routerType = %s\n  routerId = %s\n}",
 		r.RouterType.String(),
@@ -33,23 +48,23 @@ func (r Router) String() string {
 	)
 }
 
-func GetRouterTypePredicate(routerType valueobject.RouterType) Predicate[Router] {
+func GetRouterTypePredicate(routerType valueobject.RouterType) Predicate[RouterBase] {
 	return EqualPredicate(
-		func(r Router) valueobject.RouterType { return r.RouterType },
+		func(r RouterBase) valueobject.RouterType { return r.RouterType },
 		routerType,
 	)
 }
 
-func GetModelPredicate(model valueobject.Model) Predicate[Router] {
+func GetModelPredicate(model valueobject.Model) Predicate[RouterBase] {
 	return EqualPredicate(
-		func(r Router) valueobject.Model { return r.Model },
+		func(r RouterBase) valueobject.Model { return r.Model },
 		model,
 	)
 }
 
-func GetCountryPredicate(location valueobject.Location) Predicate[Router] {
+func GetCountryPredicate(location valueobject.Location) Predicate[RouterBase] {
 	return EqualPredicate(
-		func(r Router) string { return r.Location.Country },
+		func(r RouterBase) string { return r.Location.Country },
 		location.Country,
 	)
 }

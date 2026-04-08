@@ -2,6 +2,7 @@ package entity
 
 import (
 	"errors"
+	"maps"
 
 	"topologyinventory/internal/domain/specification"
 	"topologyinventory/internal/domain/valueobject"
@@ -14,7 +15,7 @@ var (
 )
 
 type EdgeRouter struct {
-	Router
+	RouterBase
 	Switches map[valueobject.ID]Switch
 }
 
@@ -31,16 +32,18 @@ func NewEdgeRouter(
 	}
 
 	return EdgeRouter{
-		Router:   NewRouter(id, vendor, model, ip, location, valueobject.RouterTypeEdge),
-		Switches: switches,
+		RouterBase: NewRouter(id, vendor, model, ip, location, valueobject.RouterTypeEdge),
+		Switches:   switches,
 	}
+}
+
+func (r EdgeRouter) GetSwitchCount() int {
+	return len(r.Switches)
 }
 
 func (r EdgeRouter) GetSwitches() map[valueobject.ID]Switch {
 	cloned := make(map[valueobject.ID]Switch, len(r.Switches))
-	for id, sw := range r.Switches {
-		cloned[id] = sw
-	}
+	maps.Copy(cloned, r.Switches)
 	return cloned
 }
 
@@ -60,8 +63,8 @@ func (r *EdgeRouter) AddSwitch(anySwitch Switch) error {
 }
 
 func (r *EdgeRouter) RemoveSwitch(anySwitch Switch) (Switch, error) {
-	emptyNetworkSpec := specification.NewEmptyNetworkSpecification()
-	if err := emptyNetworkSpec.Check(anySwitch); err != nil {
+	emptySwitchSpec := specification.NewEmptyNetworkSpecification()
+	if err := emptySwitchSpec.Check(anySwitch); err != nil {
 		return Switch{}, ErrSwitchNetworksNotEmpty
 	}
 

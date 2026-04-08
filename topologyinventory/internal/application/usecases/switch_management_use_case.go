@@ -12,7 +12,8 @@ type SwitchManagementUseCase interface {
 		ip valueobject.IP,
 		location valueobject.Location,
 		switchType valueobject.SwitchType,
-	) entity.Switch
+	) (entity.Switch, error)
+	RetrieveSwitch(id valueobject.ID) (entity.Switch, error)
 	AddSwitchToEdgeRouter(
 		networkSwitch entity.Switch,
 		edgeRouter entity.EdgeRouter,

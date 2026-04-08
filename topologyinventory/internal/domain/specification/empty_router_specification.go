@@ -1,31 +1,27 @@
 package specification
 
-import (
-	"topologyinventory/internal/domain/exception"
-)
+import "topologyinventory/internal/domain/exception"
 
 type EmptyRouterSpecification struct {
-	BaseAbstractSpecification[any]
+	BaseAbstractSpecification[RouterHolder]
 }
 
-var _ AbstractSpecification[any] = (*EmptyRouterSpecification)(nil)
+var _ AbstractSpecification[RouterHolder] = (*EmptyRouterSpecification)(nil)
 
 func NewEmptyRouterSpecification() EmptyRouterSpecification {
 	spec := EmptyRouterSpecification{}
-	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[any](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[RouterHolder](&spec)
 	return spec
 }
 
-func (s EmptyRouterSpecification) IsSatisfiedBy(coreRouter any) bool {
-	count, ok := routersLen(coreRouter)
-	return ok && count == 0
+func (s EmptyRouterSpecification) IsSatisfiedBy(coreRouter RouterHolder) bool {
+	return coreRouter.GetRouterCount() == 0
 }
 
-func (s EmptyRouterSpecification) Check(coreRouter any) error {
+func (s EmptyRouterSpecification) Check(coreRouter RouterHolder) error {
 	if s.IsSatisfiedBy(coreRouter) {
 		return nil
 	}
-
 	return exception.NewGenericSpecificationError(
 		"it isn't allowed to remove a core router with other routers attached to it",
 	)

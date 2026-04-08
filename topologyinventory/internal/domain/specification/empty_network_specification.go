@@ -1,31 +1,27 @@
 package specification
 
-import (
-	"topologyinventory/internal/domain/exception"
-)
+import "topologyinventory/internal/domain/exception"
 
 type EmptyNetworkSpecification struct {
-	BaseAbstractSpecification[any]
+	BaseAbstractSpecification[NetworkHolder]
 }
 
-var _ AbstractSpecification[any] = (*EmptyNetworkSpecification)(nil)
+var _ AbstractSpecification[NetworkHolder] = (*EmptyNetworkSpecification)(nil)
 
 func NewEmptyNetworkSpecification() EmptyNetworkSpecification {
 	spec := EmptyNetworkSpecification{}
-	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[any](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[NetworkHolder](&spec)
 	return spec
 }
 
-func (s EmptyNetworkSpecification) IsSatisfiedBy(networkSwitch any) bool {
-	count, ok := switchNetworksLen(networkSwitch)
-	return ok && count == 0
+func (s EmptyNetworkSpecification) IsSatisfiedBy(networkSwitch NetworkHolder) bool {
+	return len(networkSwitch.GetSwitchNetworks()) == 0
 }
 
-func (s EmptyNetworkSpecification) Check(networkSwitch any) error {
+func (s EmptyNetworkSpecification) Check(networkSwitch NetworkHolder) error {
 	if s.IsSatisfiedBy(networkSwitch) {
 		return nil
 	}
-
 	return exception.NewGenericSpecificationError(
 		"it's not possible to remove a switch with networks attached to it",
 	)

@@ -3,7 +3,7 @@ SHELL := /bin/sh
 .DEFAULT_GOAL := help
 
 MODULE := topologyinventory
-APP := networkcli
+APP := app
 BIN_DIR := bin
 BIN := $(BIN_DIR)/$(APP)
 CMD_PATH := ./cmd/networkcli

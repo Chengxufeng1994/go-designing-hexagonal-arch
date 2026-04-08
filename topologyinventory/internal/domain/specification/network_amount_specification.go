@@ -9,27 +9,25 @@ import (
 const MaximumAllowedNetworks = 6
 
 type NetworkAmountSpecification struct {
-	BaseAbstractSpecification[any]
+	BaseAbstractSpecification[NetworkHolder]
 }
 
-var _ Specification[any] = (*NetworkAmountSpecification)(nil)
+var _ Specification[NetworkHolder] = (*NetworkAmountSpecification)(nil)
 
 func NewNetworkAmountSpecification() NetworkAmountSpecification {
 	spec := NetworkAmountSpecification{}
-	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[any](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[NetworkHolder](&spec)
 	return spec
 }
 
-func (s NetworkAmountSpecification) IsSatisfiedBy(networkSwitch any) bool {
-	count, ok := switchNetworksLen(networkSwitch)
-	return ok && count <= MaximumAllowedNetworks
+func (s NetworkAmountSpecification) IsSatisfiedBy(networkSwitch NetworkHolder) bool {
+	return len(networkSwitch.GetSwitchNetworks()) <= MaximumAllowedNetworks
 }
 
-func (s NetworkAmountSpecification) Check(networkSwitch any) error {
+func (s NetworkAmountSpecification) Check(networkSwitch NetworkHolder) error {
 	if s.IsSatisfiedBy(networkSwitch) {
 		return nil
 	}
-
 	return exception.NewGenericSpecificationError(
 		fmt.Sprintf("switch cannot have more than %d networks", MaximumAllowedNetworks),
 	)

@@ -6,31 +6,25 @@ import (
 )
 
 type RouterTypeSpecification struct {
-	BaseAbstractSpecification[any]
+	BaseAbstractSpecification[RouterReader]
 }
 
-var _ Specification[any] = (*RouterTypeSpecification)(nil)
+var _ Specification[RouterReader] = (*RouterTypeSpecification)(nil)
 
 func NewRouterTypeSpecification() RouterTypeSpecification {
 	spec := RouterTypeSpecification{}
-	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[any](&spec)
+	spec.BaseAbstractSpecification = NewBaseAbstractSpecification[RouterReader](&spec)
 	return spec
 }
 
-func (s RouterTypeSpecification) IsSatisfiedBy(router any) bool {
-	routerType, ok := routerType(router)
-	if !ok {
-		return false
-	}
-
-	return routerType.Equal(valueobject.RouterTypeEdge) ||
-		routerType.Equal(valueobject.RouterTypeCore)
+func (s RouterTypeSpecification) IsSatisfiedBy(router RouterReader) bool {
+	rt := router.GetRouterType()
+	return rt.Equal(valueobject.RouterTypeEdge) || rt.Equal(valueobject.RouterTypeCore)
 }
 
-func (s RouterTypeSpecification) Check(router any) error {
+func (s RouterTypeSpecification) Check(router RouterReader) error {
 	if s.IsSatisfiedBy(router) {
 		return nil
 	}
-
 	return exception.NewGenericSpecificationError("router type is invalid")
 }

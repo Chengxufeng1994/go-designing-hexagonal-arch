@@ -14,9 +14,9 @@ type NetworkManagementUseCase interface {
 	AddNetworkToSwitch(
 		network valueobject.Network,
 		networkSwitch entity.Switch,
-	) entity.Switch
+	) (entity.Switch, error)
 	RemoveNetworkFromSwitch(
-		network valueobject.Network,
+		networkName string,
 		networkSwitch entity.Switch,
-	) entity.Switch
+	) (entity.Switch, error)
 }

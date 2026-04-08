@@ -1,6 +1,7 @@
 package input
 
 import (
+	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/application/usecases"
 	"topologyinventory/internal/domain/entity"
 	"topologyinventory/internal/domain/valueobject"
@@ -8,10 +9,14 @@ import (
 
 var _ usecases.SwitchManagementUseCase = (*SwitchManagementInputPort)(nil)
 
-type SwitchManagementInputPort struct{}
+type SwitchManagementInputPort struct {
+	outputPort outputport.SwitchManagementOutputPort
+}
 
-func NewSwitchManagementInputPort() SwitchManagementInputPort {
-	return SwitchManagementInputPort{}
+func NewSwitchManagementInputPort(
+	outputPort outputport.SwitchManagementOutputPort,
+) SwitchManagementInputPort {
+	return SwitchManagementInputPort{outputPort: outputPort}
 }
 
 func (SwitchManagementInputPort) CreateSwitch(
@@ -20,14 +25,28 @@ func (SwitchManagementInputPort) CreateSwitch(
 	ip valueobject.IP,
 	location valueobject.Location,
 	switchType valueobject.SwitchType,
-) entity.Switch {
-	return entity.NewSwitch(valueobject.ID{}, vendor, model, ip, location, switchType, nil)
+) (entity.Switch, error) {
+	return entity.NewSwitch(
+		valueobject.ID{},
+		valueobject.ID{},
+		vendor,
+		model,
+		ip,
+		location,
+		switchType,
+		nil,
+	), nil
+}
+
+func (p SwitchManagementInputPort) RetrieveSwitch(id valueobject.ID) (entity.Switch, error) {
+	return p.outputPort.RetrieveSwitch(id)
 }
 
 func (SwitchManagementInputPort) AddSwitchToEdgeRouter(
 	networkSwitch entity.Switch,
 	edgeRouter entity.EdgeRouter,
 ) (entity.EdgeRouter, error) {
+	networkSwitch.SetRouterID(edgeRouter.GetID())
 	err := edgeRouter.AddSwitch(networkSwitch)
 	return edgeRouter, err
 }
