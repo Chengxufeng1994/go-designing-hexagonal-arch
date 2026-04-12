@@ -10,11 +10,11 @@ import (
 var _ outputport.SwitchManagementOutputPort = (*SwitchManagementSQLiteAdapter)(nil)
 
 type SwitchManagementSQLiteAdapter struct {
-	store *sqliteStore
+	store *SQLiteStore
 }
 
 func NewSwitchManagementSQLiteAdapter(
-	store *sqliteStore,
+	store *SQLiteStore,
 ) *SwitchManagementSQLiteAdapter {
 	return &SwitchManagementSQLiteAdapter{store: store}
 }

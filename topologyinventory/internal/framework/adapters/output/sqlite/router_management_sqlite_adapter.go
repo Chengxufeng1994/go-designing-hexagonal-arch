@@ -14,11 +14,11 @@ import (
 var _ outputport.RouterManagementOutputPort = (*RouterManagementSQLiteAdapter)(nil)
 
 type RouterManagementSQLiteAdapter struct {
-	store *sqliteStore
+	store *SQLiteStore
 }
 
 func NewRouterManagementSQLiteAdapter(
-	store *sqliteStore,
+	store *SQLiteStore,
 ) *RouterManagementSQLiteAdapter {
 	return &RouterManagementSQLiteAdapter{store: store}
 }

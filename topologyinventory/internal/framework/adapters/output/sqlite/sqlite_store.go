@@ -18,19 +18,19 @@ var (
 	ErrRouterNotFound = errors.New("router not found")
 )
 
-type sqliteStore struct {
+type SQLiteStore struct {
 	db *sql.DB
 }
 
-func NewSQLiteStore() (*sqliteStore, error) {
+func NewSQLiteStore() (*SQLiteStore, error) {
 	return newSQLiteStore(sqliteDBPath())
 }
 
-func NewSQLiteStoreForPath(dbPath string) (*sqliteStore, error) {
+func NewSQLiteStoreForPath(dbPath string) (*SQLiteStore, error) {
 	return newSQLiteStore(dbPath)
 }
 
-func newSQLiteStore(dbPath string) (*sqliteStore, error) {
+func newSQLiteStore(dbPath string) (*SQLiteStore, error) {
 	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
 		return nil, err
 	}
@@ -40,7 +40,7 @@ func newSQLiteStore(dbPath string) (*sqliteStore, error) {
 		return nil, err
 	}
 
-	store := &sqliteStore{db: db}
+	store := &SQLiteStore{db: db}
 	if err := store.setupSQLiteDatabase(); err != nil {
 		return nil, err
 	}
@@ -48,11 +48,11 @@ func newSQLiteStore(dbPath string) (*sqliteStore, error) {
 	return store, nil
 }
 
-func (s *sqliteStore) setupSQLiteDatabase() error {
+func (s *SQLiteStore) setupSQLiteDatabase() error {
 	return s.seedIfEmptyFromSQL()
 }
 
-func (s *sqliteStore) seedIfEmptyFromSQL() error {
+func (s *SQLiteStore) seedIfEmptyFromSQL() error {
 	var count int
 	if err := s.db.QueryRow(
 		`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'routers'`,
@@ -75,7 +75,7 @@ func (s *sqliteStore) seedIfEmptyFromSQL() error {
 	return s.executeInventorySQL()
 }
 
-func (s *sqliteStore) executeInventorySQL() error {
+func (s *SQLiteStore) executeInventorySQL() error {
 	content, err := os.ReadFile(inventorySQLPath())
 	if err != nil {
 		return err
@@ -96,11 +96,11 @@ func (s *sqliteStore) executeInventorySQL() error {
 	return nil
 }
 
-func (s *sqliteStore) beginTx() (*sql.Tx, error) {
+func (s *SQLiteStore) beginTx() (*sql.Tx, error) {
 	return s.db.Begin()
 }
 
-func (s *sqliteStore) fetchRouterRecord(routerID string) (data.RouterRecord, error) {
+func (s *SQLiteStore) fetchRouterRecord(routerID string) (data.RouterRecord, error) {
 	var record data.RouterRecord
 	var parentRouterID sql.NullString
 	err := s.db.QueryRow(
@@ -141,7 +141,7 @@ func (s *sqliteStore) fetchRouterRecord(routerID string) (data.RouterRecord, err
 	return record, nil
 }
 
-func (s *sqliteStore) fetchChildRouterRecords(parentRouterID string) ([]data.RouterRecord, error) {
+func (s *SQLiteStore) fetchChildRouterRecords(parentRouterID string) ([]data.RouterRecord, error) {
 	rows, err := s.db.Query(
 		`SELECT r.router_id, r.router_type, r.parent_router_id, r.vendor, r.model,
 		        r.router_ip_protocol, r.router_ip_address,
@@ -189,7 +189,7 @@ func (s *sqliteStore) fetchChildRouterRecords(parentRouterID string) ([]data.Rou
 	return records, rows.Err()
 }
 
-func (s *sqliteStore) fetchSwitchRecord(switchID string) (data.SwitchRecord, error) {
+func (s *SQLiteStore) fetchSwitchRecord(switchID string) (data.SwitchRecord, error) {
 	var record data.SwitchRecord
 	var routerID sql.NullString
 	err := s.db.QueryRow(
@@ -230,7 +230,7 @@ func (s *sqliteStore) fetchSwitchRecord(switchID string) (data.SwitchRecord, err
 	return record, nil
 }
 
-func (s *sqliteStore) fetchSwitchRecordsByRouterID(routerID string) ([]data.SwitchRecord, error) {
+func (s *SQLiteStore) fetchSwitchRecordsByRouterID(routerID string) ([]data.SwitchRecord, error) {
 	rows, err := s.db.Query(
 		`SELECT s.switch_id, s.router_id, s.switch_type, s.vendor, s.model,
 		        s.switch_ip_protocol, s.switch_ip_address,
@@ -278,7 +278,7 @@ func (s *sqliteStore) fetchSwitchRecordsByRouterID(routerID string) ([]data.Swit
 	return records, rows.Err()
 }
 
-func (s *sqliteStore) fetchNetworkRecordsBySwitchIDs(
+func (s *SQLiteStore) fetchNetworkRecordsBySwitchIDs(
 	switchIDs []string,
 ) ([]data.NetworkRecord, error) {
 	if len(switchIDs) == 0 {
@@ -328,7 +328,7 @@ func (s *sqliteStore) fetchNetworkRecordsBySwitchIDs(
 	return records, rows.Err()
 }
 
-func (s *sqliteStore) fetchNetworkRecordsByRouterID(routerID string) ([]data.NetworkRecord, error) {
+func (s *SQLiteStore) fetchNetworkRecordsByRouterID(routerID string) ([]data.NetworkRecord, error) {
 	switchRecords, err := s.fetchSwitchRecordsByRouterID(routerID)
 	if err != nil {
 		return nil, err
@@ -342,7 +342,7 @@ func (s *sqliteStore) fetchNetworkRecordsByRouterID(routerID string) ([]data.Net
 	return s.fetchNetworkRecordsBySwitchIDs(switchIDs)
 }
 
-func (s *sqliteStore) replaceRouterRecord(tx *sql.Tx, record data.RouterRecord) error {
+func (s *SQLiteStore) replaceRouterRecord(tx *sql.Tx, record data.RouterRecord) error {
 	if _, err := tx.Exec(
 		`INSERT OR REPLACE INTO location(location_id, address, city, state, zip_code, country, latitude, longitude)
 		 VALUES(?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -375,7 +375,7 @@ func (s *sqliteStore) replaceRouterRecord(tx *sql.Tx, record data.RouterRecord) 
 	return err
 }
 
-func (s *sqliteStore) replaceSwitchRecord(tx *sql.Tx, record data.SwitchRecord) error {
+func (s *SQLiteStore) replaceSwitchRecord(tx *sql.Tx, record data.SwitchRecord) error {
 	if _, err := tx.Exec(
 		`INSERT OR REPLACE INTO location(location_id, address, city, state, zip_code, country, latitude, longitude)
 		 VALUES(?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -408,7 +408,7 @@ func (s *sqliteStore) replaceSwitchRecord(tx *sql.Tx, record data.SwitchRecord) 
 	return err
 }
 
-func (s *sqliteStore) replaceSwitchNetworks(
+func (s *SQLiteStore) replaceSwitchNetworks(
 	tx *sql.Tx,
 	switchID string,
 	records []data.NetworkRecord,
@@ -433,12 +433,12 @@ func (s *sqliteStore) replaceSwitchNetworks(
 	return nil
 }
 
-func (s *sqliteStore) deleteRouterRecord(tx *sql.Tx, routerID string) error {
+func (s *SQLiteStore) deleteRouterRecord(tx *sql.Tx, routerID string) error {
 	_, err := tx.Exec(`DELETE FROM routers WHERE router_id = ?`, routerID)
 	return err
 }
 
-func (s *sqliteStore) clearRouterChildren(tx *sql.Tx, parentRouterID string) error {
+func (s *SQLiteStore) clearRouterChildren(tx *sql.Tx, parentRouterID string) error {
 	_, err := tx.Exec(
 		`UPDATE routers SET parent_router_id = NULL WHERE parent_router_id = ?`,
 		parentRouterID,
