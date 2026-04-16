@@ -3,7 +3,11 @@ package bootstrap
 import (
 	"net/http"
 
-	"github.com/gorilla/mux"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/render"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
+	_ "topologyinventory/docs/swagger"
 	inputport "topologyinventory/internal/application/ports/input"
 	inputrest "topologyinventory/internal/framework/adapters/input/rest"
 	inputwebsocket "topologyinventory/internal/framework/adapters/input/websocket"
@@ -40,28 +44,35 @@ func NewApp(cfg Config) (App, error) {
 	networkInputPort := inputport.NewNetworkManagementInputPort(routerManagementSQLiteAdapter)
 
 	websocketInputAdapter := inputwebsocket.NewNotifyEventWebSocketAdapter()
-	routerManagementAdapter := inputrest.NewRouterManagementGenericAdapter(routerInputPort)
-	switchManagementAdapter := inputrest.NewSwitchManagementGenericAdapter(
+	routerManagementAdapter := inputrest.NewRouterManagementAdapter(routerInputPort)
+	switchManagementAdapter := inputrest.NewSwitchManagementAdapter(
 		switchInputPort,
 		routerInputPort,
 	)
-	networkManagementAdapter := inputrest.NewNetworkManagementGenericAdapter(
+	networkManagementAdapter := inputrest.NewNetworkManagementAdapter(
 		networkInputPort,
 		switchInputPort,
 	)
 
-	router := mux.NewRouter()
-	router.HandleFunc("/router/create", routerManagementAdapter.CreateRouter).Methods(http.MethodPost)
-	router.HandleFunc("/router/retrieve/{id}", routerManagementAdapter.RetrieveRouter).Methods(http.MethodGet)
-	router.HandleFunc("/router/remove/{id}", routerManagementAdapter.RemoveRouter).Methods(http.MethodGet)
-	router.HandleFunc("/router/add", routerManagementAdapter.AddRouterToCoreRouter).Methods(http.MethodPost)
-	router.HandleFunc("/router/remove", routerManagementAdapter.RemoveRouterFromCoreRouter).Methods(http.MethodPost)
-	router.HandleFunc("/switch/retrieve/{id}", switchManagementAdapter.RetrieveSwitch).Methods(http.MethodGet)
-	router.HandleFunc("/switch/create", switchManagementAdapter.CreateAndAddSwitchToEdgeRouter).Methods(http.MethodPost)
-	router.HandleFunc("/switch/remove", switchManagementAdapter.RemoveSwitchFromEdgeRouter).Methods(http.MethodPost)
-	router.HandleFunc("/network/add", networkManagementAdapter.AddNetworkToSwitch).Methods(http.MethodPost)
-	router.HandleFunc("/network/remove", networkManagementAdapter.RemoveNetworkFromSwitch).Methods(http.MethodPost)
+	router := chi.NewRouter()
+	router.Use(middleware.RequestID)
+	router.Use(middleware.Logger)
+	router.Use(middleware.Recoverer)
+	router.Use(middleware.URLFormat)
+	router.Use(render.SetContentType(render.ContentTypeJSON))
+	router.Route("/router", func(r chi.Router) {
+		routerManagementAdapter.MountRoutes(r)
+	})
+	router.Route("/switch", func(r chi.Router) {
+		switchManagementAdapter.MountRoutes(r)
+	})
+	router.Route("/network", func(r chi.Router) {
+		networkManagementAdapter.MountRoutes(r)
+	})
 	router.HandleFunc("/events", websocketInputAdapter.HandleConnections)
+	router.Get("/swagger/*", httpSwagger.Handler(
+		httpSwagger.URL("/swagger/doc.json"),
+	))
 
 	_ = outputkafka.NewNotifyEventKafkaAdapter(
 		outputkafka.DefaultConfig(),

@@ -6,6 +6,10 @@ import (
 	"topologyinventory/internal/bootstrap"
 )
 
+// @title Topology Inventory API
+// @version 1.0
+// @description Topology inventory management API.
+// @BasePath /
 func main() {
 	app, err := bootstrap.NewApp(bootstrap.Config{})
 	if err != nil {

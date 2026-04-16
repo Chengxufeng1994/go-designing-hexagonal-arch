@@ -3,372 +3,247 @@ package rest
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 
-	"github.com/google/uuid"
-	"github.com/gorilla/mux"
+	"github.com/go-chi/chi/v5"
 	"topologyinventory/internal/application/usecases"
 	"topologyinventory/internal/domain/entity"
 	"topologyinventory/internal/domain/valueobject"
+	restconverter "topologyinventory/internal/framework/adapters/input/rest/converter"
+	routerrequest "topologyinventory/internal/framework/adapters/input/rest/request/router"
 )
 
-type RouterManagementGenericAdapter struct {
-	routerUseCase usecases.RouterManagementUseCase
+type RouterManagementAdapter struct {
+	routerManagementUseCase usecases.RouterManagementUseCase
 }
 
-func NewRouterManagementGenericAdapter(
-	routerUseCase usecases.RouterManagementUseCase,
-) RouterManagementGenericAdapter {
-	return RouterManagementGenericAdapter{routerUseCase: routerUseCase}
-}
-
-func (a RouterManagementGenericAdapter) RetrieveRouter(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-
-	routerIDValue := mux.Vars(r)["id"]
-	if routerIDValue == "" {
-		routerIDValue = r.URL.Query().Get("routerId")
-	}
-
-	routerID, err := valueobject.NewID(routerIDValue)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	raw, err := a.routerUseCase.RetrieveRouter(routerID)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	switch router := raw.(type) {
-	case entity.CoreRouter:
-		if err := json.NewEncoder(w).Encode(toCoreRouterResponse(router)); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
-	case entity.EdgeRouter:
-		if err := json.NewEncoder(w).Encode(toEdgeRouterResponse(router)); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
-	case entity.RouterBase:
-		if err := json.NewEncoder(w).Encode(toRouterResponse(router)); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
-	default:
-		http.Error(w, "unknown router type", http.StatusInternalServerError)
+func NewRouterManagementAdapter(
+	routerManagementUseCase usecases.RouterManagementUseCase,
+) RouterManagementAdapter {
+	return RouterManagementAdapter{
+		routerManagementUseCase: routerManagementUseCase,
 	}
 }
 
-func (a RouterManagementGenericAdapter) RemoveRouter(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
+func (a RouterManagementAdapter) MountRoutes(r chi.Router) {
+	r.Get("/{id}", a.RetrieveRouter)
+	r.Delete("/{id}", a.RemoveRouter)
+	r.Post("/", a.CreateRouter)
+	r.Post("/add", a.AddRouterToCoreRouter)
+	r.Delete("/{routerId}/from/{coreRouterId}", a.RemoveRouterFromCoreRouter)
+}
 
-	routerIDValue := mux.Vars(r)["id"]
-	if routerIDValue == "" {
-		routerIDValue = r.URL.Query().Get("routerId")
-	}
-
-	routerID, err := valueobject.NewID(routerIDValue)
+// RetrieveRouter godoc
+// @Summary Retrieve a router
+// @Description Retrieve a router from the network inventory
+// @Tags router
+// @Produce json
+// @Param id path string true "Router ID"
+// @Success 200 {object} entity.RouterBase
+// @Failure 400 {string} string
+// @Router /router/{id} [get]
+func (a RouterManagementAdapter) RetrieveRouter(w http.ResponseWriter, r *http.Request) {
+	routerID, err := restconverter.IDFromPath(r, "id")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	removedRouter, err := a.routerUseCase.RemoveRouter(routerID)
+	router, err := a.routerManagementUseCase.RetrieveRouter(routerID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if err := json.NewEncoder(w).Encode(toRouterResponse(removedRouter)); err != nil {
+	if err := json.NewEncoder(w).Encode(router); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
-func (a RouterManagementGenericAdapter) CreateRouter(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-
-	vendor, err := valueobject.NewVendor(r.URL.Query().Get("vendor"))
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	model, err := valueobject.NewModel(r.URL.Query().Get("model"))
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	ip, err := valueobject.NewIP(r.URL.Query().Get("address"))
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	zipCode, err := strconv.Atoi(r.URL.Query().Get("zipCode"))
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	latitude, err := strconv.ParseFloat(r.URL.Query().Get("latitude"), 32)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	longitude, err := strconv.ParseFloat(r.URL.Query().Get("longitude"), 32)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	location := valueobject.NewLocation(
-		r.URL.Query().Get("street"),
-		r.URL.Query().Get("city"),
-		r.URL.Query().Get("state"),
-		zipCode,
-		r.URL.Query().Get("country"),
-		float32(latitude),
-		float32(longitude),
-	)
-	routerType, err := valueobject.NewRouterType(r.URL.Query().Get("type"))
+// RemoveRouter godoc
+// @Summary Remove a router
+// @Description Remove a router from the network inventory
+// @Tags router
+// @Produce json
+// @Param id path string true "Router ID"
+// @Success 200 {object} entity.RouterBase
+// @Failure 400 {string} string
+// @Router /router/{id} [delete]
+func (a RouterManagementAdapter) RemoveRouter(w http.ResponseWriter, r *http.Request) {
+	routerID, err := restconverter.IDFromPath(r, "id")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	id, err := valueobject.NewID(uuid.New().String())
+	router, err := a.routerManagementUseCase.RemoveRouter(routerID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	router, err := a.routerUseCase.CreateRouter(
-		id,
-		vendor,
-		model,
+	if err := json.NewEncoder(w).Encode(router); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// CreateRouter godoc
+// @Summary Create router
+// @Description Create and persist a new router on the network inventory
+// @Tags router
+// @Accept json
+// @Produce json
+// @Param router body router.CreateRouter true "Create Router"
+// @Success 200 {object} entity.RouterBase
+// @Failure 400 {string} string
+// @Router /router/ [post]
+func (a RouterManagementAdapter) CreateRouter(w http.ResponseWriter, r *http.Request) {
+	var createRouter routerrequest.CreateRouter
+	err := json.NewDecoder(r.Body).Decode(&createRouter)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	ip, err := valueobject.NewIP(createRouter.IP)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	router, err := a.routerManagementUseCase.CreateRouter(
+		valueobject.ID{},
+		createRouter.Vendor,
+		createRouter.Model,
 		ip,
-		location,
-		routerType,
+		createRouter.Location,
+		createRouter.RouterType,
 	)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	persistedRouter, err := a.routerUseCase.PersistRouter(router)
+
+	persistedRouter, err := a.routerManagementUseCase.PersistRouter(router)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if err := json.NewEncoder(w).Encode(toRouterResponse(persistedRouter)); err != nil {
+	if err := json.NewEncoder(w).Encode(persistedRouter); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
-func (a RouterManagementGenericAdapter) AddRouterToCoreRouter(
-	w http.ResponseWriter,
-	r *http.Request,
-) {
-	w.Header().Set("Content-Type", "application/json")
+// AddRouterToCoreRouter godoc
+// @Summary Add router to core router
+// @Description Add a router into a core router
+// @Tags router
+// @Accept json
+// @Produce json
+// @Param addRouter body router.AddRouter true "Add Router"
+// @Success 200 {object} entity.CoreRouter
+// @Failure 400 {string} string
+// @Router /router/add [post]
+func (a RouterManagementAdapter) AddRouterToCoreRouter(w http.ResponseWriter, r *http.Request) {
+	var addRouter routerrequest.AddRouter
+	err := json.NewDecoder(r.Body).Decode(&addRouter)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 
-	coreRouterID, err := valueobject.NewID(r.URL.Query().Get("coreRouterId"))
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	routerID, err := valueobject.NewID(r.URL.Query().Get("routerId"))
+	routerID, err := valueobject.NewID(addRouter.RouterID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	rawRouter, err := a.routerUseCase.RetrieveRouter(routerID)
+	coreRouterID, err := valueobject.NewID(addRouter.CoreRouterID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	rawCore, err := a.routerUseCase.RetrieveRouter(coreRouterID)
+
+	router, err := a.routerManagementUseCase.RetrieveRouter(routerID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	coreRouter, ok := rawCore.(entity.CoreRouter)
+
+	rawCoreRouter, err := a.routerManagementUseCase.RetrieveRouter(coreRouterID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	coreRouter, ok := rawCoreRouter.(entity.CoreRouter)
 	if !ok {
 		http.Error(w, "router is not a core router", http.StatusBadRequest)
 		return
 	}
 
-	// rawRouter is entity.Router interface — pass directly to AddRouterToCoreRouter.
-	// EdgeRouter and CoreRouter also satisfy entity.Router, so no extraction needed.
-	updatedCore, err := a.routerUseCase.AddRouterToCoreRouter(rawRouter, coreRouter)
+	updatedCoreRouter, err := a.routerManagementUseCase.AddRouterToCoreRouter(router, coreRouter)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if err := json.NewEncoder(w).Encode(toCoreRouterResponse(updatedCore)); err != nil {
+	if err := json.NewEncoder(w).Encode(updatedCoreRouter); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
-func (a RouterManagementGenericAdapter) RemoveRouterFromCoreRouter(
+// RemoveRouterFromCoreRouter godoc
+// @Summary Remove router from core router
+// @Description Remove a router from a core router
+// @Tags router
+// @Produce json
+// @Param routerId path string true "Router ID"
+// @Param coreRouterId path string true "Core Router ID"
+// @Success 200 {object} entity.RouterBase
+// @Failure 400 {string} string
+// @Router /router/{routerId}/from/{coreRouterId} [delete]
+func (a RouterManagementAdapter) RemoveRouterFromCoreRouter(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	w.Header().Set("Content-Type", "application/json")
-
-	coreRouterID, err := valueobject.NewID(r.URL.Query().Get("coreRouterId"))
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	routerID, err := valueobject.NewID(r.URL.Query().Get("routerId"))
+	routerID, err := restconverter.IDFromPath(r, "routerId")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	rawRouter, err := a.routerUseCase.RetrieveRouter(routerID)
+	coreRouterID, err := restconverter.IDFromPath(r, "coreRouterId")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	rawCore, err := a.routerUseCase.RetrieveRouter(coreRouterID)
+
+	router, err := a.routerManagementUseCase.RetrieveRouter(routerID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	coreRouter, ok := rawCore.(entity.CoreRouter)
+
+	rawCoreRouter, err := a.routerManagementUseCase.RetrieveRouter(coreRouterID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	coreRouter, ok := rawCoreRouter.(entity.CoreRouter)
 	if !ok {
 		http.Error(w, "router is not a core router", http.StatusBadRequest)
 		return
 	}
 
-	removedRouter, err := a.routerUseCase.RemoveRouterFromCoreRouter(rawRouter, coreRouter)
+	removedRouter, err := a.routerManagementUseCase.RemoveRouterFromCoreRouter(router, coreRouter)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	encodeRouterResponse(w, removedRouter)
-}
-
-type locationResponse struct {
-	Address   string  `json:"address"`
-	City      string  `json:"city"`
-	State     string  `json:"state"`
-	ZipCode   int     `json:"zipCode"`
-	Country   string  `json:"country"`
-	Latitude  float32 `json:"latitude"`
-	Longitude float32 `json:"longitude"`
-}
-
-type routerResponse struct {
-	RouterID     string           `json:"routerId"`
-	RouterType   string           `json:"routerType"`
-	Vendor       string           `json:"vendor"`
-	Model        string           `json:"model"`
-	IP           string           `json:"ip"`
-	Protocol     string           `json:"protocol"`
-	Location     locationResponse `json:"location"`
-	ChildRouters []routerResponse `json:"childRouters,omitempty"`
-	Switches     []switchResponse `json:"switches,omitempty"`
-}
-
-type switchResponse struct {
-	SwitchID   string            `json:"switchId"`
-	SwitchType string            `json:"switchType"`
-	Vendor     string            `json:"vendor"`
-	Model      string            `json:"model"`
-	IP         string            `json:"ip"`
-	Protocol   string            `json:"protocol"`
-	Location   locationResponse  `json:"location"`
-	Networks   []networkResponse `json:"networks,omitempty"`
-}
-
-type networkResponse struct {
-	Address  string `json:"address"`
-	Protocol string `json:"protocol"`
-	Name     string `json:"name"`
-	CIDR     int    `json:"cidr"`
-}
-
-func toRouterResponse(router entity.Router) routerResponse {
-	return routerResponse{
-		RouterID:   router.GetID().String(),
-		RouterType: router.GetRouterType().Value(),
-		Vendor:     router.GetVendor().Value(),
-		Model:      router.GetModel().Value(),
-		IP:         router.GetIP().Value(),
-		Protocol:   router.GetIP().Protocol.Value(),
-		Location:   toLocationResponse(router.GetLocation()),
-	}
-}
-
-func encodeRouterResponse(w http.ResponseWriter, router entity.Router) {
-	switch typedRouter := router.(type) {
-	case entity.CoreRouter:
-		if err := json.NewEncoder(w).Encode(toCoreRouterResponse(typedRouter)); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
-	case entity.EdgeRouter:
-		if err := json.NewEncoder(w).Encode(toEdgeRouterResponse(typedRouter)); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
-	case entity.RouterBase:
-		if err := json.NewEncoder(w).Encode(toRouterResponse(typedRouter)); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
-	default:
-		http.Error(w, "unknown router type", http.StatusInternalServerError)
-	}
-}
-
-func toCoreRouterResponse(router entity.CoreRouter) routerResponse {
-	response := toRouterResponse(router)
-	response.ChildRouters = make([]routerResponse, 0, len(router.Routers))
-	for _, child := range router.GetRouters() {
-		response.ChildRouters = append(response.ChildRouters, toRouterResponse(child))
-	}
-	return response
-}
-
-func toEdgeRouterResponse(router entity.EdgeRouter) routerResponse {
-	response := toRouterResponse(router)
-	response.Switches = make([]switchResponse, 0, len(router.Switches))
-	for _, networkSwitch := range router.GetSwitches() {
-		response.Switches = append(response.Switches, toSwitchResponse(networkSwitch))
-	}
-	return response
-}
-
-func toSwitchResponse(networkSwitch entity.Switch) switchResponse {
-	response := switchResponse{
-		SwitchID:   networkSwitch.ID.String(),
-		SwitchType: networkSwitch.SwitchType.Value(),
-		Vendor:     networkSwitch.Vendor.Value(),
-		Model:      networkSwitch.Model.Value(),
-		IP:         networkSwitch.IP.Value(),
-		Protocol:   networkSwitch.IP.Protocol.Value(),
-		Location:   toLocationResponse(networkSwitch.Location),
-		Networks:   make([]networkResponse, 0, len(networkSwitch.SwitchNetworks)),
-	}
-	for _, network := range networkSwitch.SwitchNetworks {
-		response.Networks = append(response.Networks, networkResponse{
-			Address:  network.NetworkAddress.Value(),
-			Protocol: network.NetworkAddress.Protocol.Value(),
-			Name:     network.NetworkName,
-			CIDR:     network.NetworkCidr,
-		})
-	}
-	return response
-}
-
-func toLocationResponse(location valueobject.Location) locationResponse {
-	return locationResponse{
-		Address:   location.Address,
-		City:      location.City,
-		State:     location.State,
-		ZipCode:   location.ZipCode,
-		Country:   location.Country,
-		Latitude:  location.Latitude,
-		Longitude: location.Longitude,
+	if err := json.NewEncoder(w).Encode(removedRouter); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }

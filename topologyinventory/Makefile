@@ -12,7 +12,7 @@ GOFUMPT_TOOL := mvdan.cc/gofumpt
 GOLINES_TOOL := github.com/segmentio/golines
 GOLANGCI_LINT_TOOL := github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 
-.PHONY: help install dev fmt lint test build
+.PHONY: help install dev fmt lint test build swagger
 
 help:
 	@printf "%-12s %s\n" "help" "Show available local development commands."
@@ -22,6 +22,7 @@ help:
 	@printf "%-12s %s\n" "lint" "Run golangci-lint with the repo config via go tool."
 	@printf "%-12s %s\n" "test" "Run the Go test suite."
 	@printf "%-12s %s\n" "build" "Build the app to $(BIN)."
+	@printf "%-12s %s\n" "swagger" "Generate OpenAPI docs with swag via go tool."
 
 install:
 	go mod tidy
@@ -47,3 +48,6 @@ build:
 
 run: build
 	./$(BIN)
+
+swagger:
+	GOCACHE=/tmp/topologyinventory-go-build go tool swag init -g cmd/app/main.go -o docs/swagger --parseInternal

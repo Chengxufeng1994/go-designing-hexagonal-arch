@@ -1,0 +1,423 @@
+basePath: /
+definitions:
+  aswitch.CreateSwitch:
+    properties:
+      ip:
+        type: string
+      location:
+        $ref: '#/definitions/valueobject.Location'
+      model:
+        type: string
+      switchType:
+        type: string
+      vendor:
+        type: string
+    type: object
+  entity.CoreRouter:
+    properties:
+      id:
+        type: string
+      ip:
+        $ref: '#/definitions/valueobject.IP'
+      location:
+        $ref: '#/definitions/valueobject.Location'
+      model:
+        type: string
+      routerType:
+        type: string
+      routers:
+        additionalProperties: {}
+        type: object
+      vendor:
+        type: string
+    type: object
+  entity.EdgeRouter:
+    properties:
+      id:
+        type: string
+      ip:
+        $ref: '#/definitions/valueobject.IP'
+      location:
+        $ref: '#/definitions/valueobject.Location'
+      model:
+        type: string
+      routerType:
+        type: string
+      switches:
+        additionalProperties:
+          $ref: '#/definitions/entity.Switch'
+        type: object
+      vendor:
+        type: string
+    type: object
+  entity.RouterBase:
+    properties:
+      id:
+        type: string
+      ip:
+        $ref: '#/definitions/valueobject.IP'
+      location:
+        $ref: '#/definitions/valueobject.Location'
+      model:
+        type: string
+      routerType:
+        type: string
+      vendor:
+        type: string
+    type: object
+  entity.Switch:
+    properties:
+      id:
+        type: string
+      ip:
+        $ref: '#/definitions/valueobject.IP'
+      location:
+        $ref: '#/definitions/valueobject.Location'
+      model:
+        type: string
+      routerID:
+        type: string
+      switchNetworks:
+        items:
+          $ref: '#/definitions/valueobject.Network'
+        type: array
+      switchType:
+        type: string
+      vendor:
+        type: string
+    type: object
+  network.AddNetwork:
+    properties:
+      networkAddress:
+        type: string
+      networkCidr:
+        type: integer
+      networkName:
+        type: string
+    type: object
+  router.AddRouter:
+    properties:
+      coreRouterId:
+        type: string
+      routerId:
+        type: string
+    type: object
+  router.CreateRouter:
+    properties:
+      ip:
+        type: string
+      location:
+        $ref: '#/definitions/valueobject.Location'
+      model:
+        type: string
+      routerType:
+        type: string
+      vendor:
+        type: string
+    type: object
+  valueobject.IP:
+    properties:
+      ipaddress:
+        type: string
+      protocol:
+        type: string
+    type: object
+  valueobject.Location:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      country:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      state:
+        type: string
+      zipCode:
+        type: integer
+    type: object
+  valueobject.Network:
+    properties:
+      networkAddress:
+        $ref: '#/definitions/valueobject.IP'
+      networkCidr:
+        type: integer
+      networkName:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Topology inventory management API.
+  title: Topology Inventory API
+  version: "1.0"
+paths:
+  /network/{networkName}/from/{switchId}:
+    delete:
+      description: Remove network from a switch
+      parameters:
+      - description: Network Name
+        in: path
+        name: networkName
+        required: true
+        type: string
+      - description: Switch ID
+        in: path
+        name: switchId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.Switch'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Remove network from switch
+      tags:
+      - network
+  /network/add/{switchId}:
+    post:
+      consumes:
+      - application/json
+      description: Add network to a switch
+      parameters:
+      - description: Switch ID
+        in: path
+        name: switchId
+        required: true
+        type: string
+      - description: Add Network
+        in: body
+        name: addNetwork
+        required: true
+        schema:
+          $ref: '#/definitions/network.AddNetwork'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.Switch'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Add network to switch
+      tags:
+      - network
+  /router/:
+    post:
+      consumes:
+      - application/json
+      description: Create and persist a new router on the network inventory
+      parameters:
+      - description: Create Router
+        in: body
+        name: router
+        required: true
+        schema:
+          $ref: '#/definitions/router.CreateRouter'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.RouterBase'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Create router
+      tags:
+      - router
+  /router/{id}:
+    delete:
+      description: Remove a router from the network inventory
+      parameters:
+      - description: Router ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.RouterBase'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Remove a router
+      tags:
+      - router
+    get:
+      description: Retrieve a router from the network inventory
+      parameters:
+      - description: Router ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.RouterBase'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Retrieve a router
+      tags:
+      - router
+  /router/{routerId}/from/{coreRouterId}:
+    delete:
+      description: Remove a router from a core router
+      parameters:
+      - description: Router ID
+        in: path
+        name: routerId
+        required: true
+        type: string
+      - description: Core Router ID
+        in: path
+        name: coreRouterId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.RouterBase'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Remove router from core router
+      tags:
+      - router
+  /router/add:
+    post:
+      consumes:
+      - application/json
+      description: Add a router into a core router
+      parameters:
+      - description: Add Router
+        in: body
+        name: addRouter
+        required: true
+        schema:
+          $ref: '#/definitions/router.AddRouter'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.CoreRouter'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Add router to core router
+      tags:
+      - router
+  /switch/{id}:
+    get:
+      description: Retrieve a switch from an edge router
+      parameters:
+      - description: Switch ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.Switch'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Retrieve a switch
+      tags:
+      - switch
+  /switch/{switchId}/from/{edgeRouterId}:
+    delete:
+      description: Remove switch from an edge router
+      parameters:
+      - description: Switch ID
+        in: path
+        name: switchId
+        required: true
+        type: string
+      - description: Edge Router ID
+        in: path
+        name: edgeRouterId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.EdgeRouter'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Remove switch from edge router
+      tags:
+      - switch
+  /switch/create/{edgeRouterId}:
+    post:
+      consumes:
+      - application/json
+      description: Create switch and add to an edge router
+      parameters:
+      - description: Edge Router ID
+        in: path
+        name: edgeRouterId
+        required: true
+        type: string
+      - description: Create Switch
+        in: body
+        name: createSwitch
+        required: true
+        schema:
+          $ref: '#/definitions/aswitch.CreateSwitch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.EdgeRouter'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Create and add switch
+      tags:
+      - switch
+swagger: "2.0"

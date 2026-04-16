@@ -1,0 +1,644 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Topology inventory management API.",
+        "title": "Topology Inventory API",
+        "contact": {},
+        "version": "1.0"
+    },
+    "basePath": "/",
+    "paths": {
+        "/network/add/{switchId}": {
+            "post": {
+                "description": "Add network to a switch",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "network"
+                ],
+                "summary": "Add network to switch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Switch ID",
+                        "name": "switchId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Add Network",
+                        "name": "addNetwork",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/network.AddNetwork"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.Switch"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/network/{networkName}/from/{switchId}": {
+            "delete": {
+                "description": "Remove network from a switch",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "network"
+                ],
+                "summary": "Remove network from switch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Network Name",
+                        "name": "networkName",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Switch ID",
+                        "name": "switchId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.Switch"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/router/": {
+            "post": {
+                "description": "Create and persist a new router on the network inventory",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "router"
+                ],
+                "summary": "Create router",
+                "parameters": [
+                    {
+                        "description": "Create Router",
+                        "name": "router",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/router.CreateRouter"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.RouterBase"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/router/add": {
+            "post": {
+                "description": "Add a router into a core router",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "router"
+                ],
+                "summary": "Add router to core router",
+                "parameters": [
+                    {
+                        "description": "Add Router",
+                        "name": "addRouter",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/router.AddRouter"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.CoreRouter"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/router/{id}": {
+            "get": {
+                "description": "Retrieve a router from the network inventory",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "router"
+                ],
+                "summary": "Retrieve a router",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Router ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.RouterBase"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Remove a router from the network inventory",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "router"
+                ],
+                "summary": "Remove a router",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Router ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.RouterBase"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/router/{routerId}/from/{coreRouterId}": {
+            "delete": {
+                "description": "Remove a router from a core router",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "router"
+                ],
+                "summary": "Remove router from core router",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Router ID",
+                        "name": "routerId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Core Router ID",
+                        "name": "coreRouterId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.RouterBase"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/switch/create/{edgeRouterId}": {
+            "post": {
+                "description": "Create switch and add to an edge router",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "switch"
+                ],
+                "summary": "Create and add switch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Edge Router ID",
+                        "name": "edgeRouterId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Create Switch",
+                        "name": "createSwitch",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/aswitch.CreateSwitch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.EdgeRouter"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/switch/{id}": {
+            "get": {
+                "description": "Retrieve a switch from an edge router",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "switch"
+                ],
+                "summary": "Retrieve a switch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Switch ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.Switch"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/switch/{switchId}/from/{edgeRouterId}": {
+            "delete": {
+                "description": "Remove switch from an edge router",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "switch"
+                ],
+                "summary": "Remove switch from edge router",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Switch ID",
+                        "name": "switchId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Edge Router ID",
+                        "name": "edgeRouterId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.EdgeRouter"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "aswitch.CreateSwitch": {
+            "type": "object",
+            "properties": {
+                "ip": {
+                    "type": "string"
+                },
+                "location": {
+                    "$ref": "#/definitions/valueobject.Location"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "switchType": {
+                    "type": "string"
+                },
+                "vendor": {
+                    "type": "string"
+                }
+            }
+        },
+        "entity.CoreRouter": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "ip": {
+                    "$ref": "#/definitions/valueobject.IP"
+                },
+                "location": {
+                    "$ref": "#/definitions/valueobject.Location"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "routerType": {
+                    "type": "string"
+                },
+                "routers": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "vendor": {
+                    "type": "string"
+                }
+            }
+        },
+        "entity.EdgeRouter": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "ip": {
+                    "$ref": "#/definitions/valueobject.IP"
+                },
+                "location": {
+                    "$ref": "#/definitions/valueobject.Location"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "routerType": {
+                    "type": "string"
+                },
+                "switches": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/entity.Switch"
+                    }
+                },
+                "vendor": {
+                    "type": "string"
+                }
+            }
+        },
+        "entity.RouterBase": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "ip": {
+                    "$ref": "#/definitions/valueobject.IP"
+                },
+                "location": {
+                    "$ref": "#/definitions/valueobject.Location"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "routerType": {
+                    "type": "string"
+                },
+                "vendor": {
+                    "type": "string"
+                }
+            }
+        },
+        "entity.Switch": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "ip": {
+                    "$ref": "#/definitions/valueobject.IP"
+                },
+                "location": {
+                    "$ref": "#/definitions/valueobject.Location"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "routerID": {
+                    "type": "string"
+                },
+                "switchNetworks": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/valueobject.Network"
+                    }
+                },
+                "switchType": {
+                    "type": "string"
+                },
+                "vendor": {
+                    "type": "string"
+                }
+            }
+        },
+        "network.AddNetwork": {
+            "type": "object",
+            "properties": {
+                "networkAddress": {
+                    "type": "string"
+                },
+                "networkCidr": {
+                    "type": "integer"
+                },
+                "networkName": {
+                    "type": "string"
+                }
+            }
+        },
+        "router.AddRouter": {
+            "type": "object",
+            "properties": {
+                "coreRouterId": {
+                    "type": "string"
+                },
+                "routerId": {
+                    "type": "string"
+                }
+            }
+        },
+        "router.CreateRouter": {
+            "type": "object",
+            "properties": {
+                "ip": {
+                    "type": "string"
+                },
+                "location": {
+                    "$ref": "#/definitions/valueobject.Location"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "routerType": {
+                    "type": "string"
+                },
+                "vendor": {
+                    "type": "string"
+                }
+            }
+        },
+        "valueobject.IP": {
+            "type": "object",
+            "properties": {
+                "ipaddress": {
+                    "type": "string"
+                },
+                "protocol": {
+                    "type": "string"
+                }
+            }
+        },
+        "valueobject.Location": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "city": {
+                    "type": "string"
+                },
+                "country": {
+                    "type": "string"
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "longitude": {
+                    "type": "number"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "zipCode": {
+                    "type": "integer"
+                }
+            }
+        },
+        "valueobject.Network": {
+            "type": "object",
+            "properties": {
+                "networkAddress": {
+                    "$ref": "#/definitions/valueobject.IP"
+                },
+                "networkCidr": {
+                    "type": "integer"
+                },
+                "networkName": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}
