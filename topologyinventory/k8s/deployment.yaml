@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: topologyinventory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: topologyinventory
+  template:
+    metadata:
+      labels:
+        app: topologyinventory
+    spec:
+      containers:
+        - name: topologyinventory
+          image: topologyinventory:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: TOPOLOGYINVENTORY_CONFIG_PATH
+              value: /app/config/config.yaml
+            - name: TOPOLOGYINVENTORY_APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: topologyinventory-secret
+                  key: TOPOLOGYINVENTORY_APP_SECRET
+          volumeMounts:
+            - name: app-config
+              mountPath: /app/config/config.yaml
+              subPath: config.yaml
+            - name: sqlite-data
+              mountPath: /data
+      volumes:
+        - name: app-config
+          configMap:
+            name: topologyinventory-config
+        - name: sqlite-data
+          emptyDir: {}

@@ -11,7 +11,12 @@ import (
 // @description Topology inventory management API.
 // @BasePath /
 func main() {
-	app, err := bootstrap.NewApp(bootstrap.Config{})
+	cfg, err := bootstrap.LoadConfig()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	app, err := bootstrap.NewApp(cfg)
 	if err != nil {
 		log.Fatal(err)
 	}

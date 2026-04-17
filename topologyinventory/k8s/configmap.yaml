@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: topologyinventory-config
+data:
+  config.yaml: |
+    sqlitePath: /data/sqlite.db
+    httpAddr: ":8080"
+    appSecret: ""

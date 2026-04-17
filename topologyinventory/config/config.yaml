@@ -1,0 +1,3 @@
+sqlitePath: data/sqlite.db
+httpAddr: ":8080"
+appSecret: ""
