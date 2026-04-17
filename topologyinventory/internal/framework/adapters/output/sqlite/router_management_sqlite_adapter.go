@@ -7,6 +7,7 @@ import (
 	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/domain/entity"
 	"topologyinventory/internal/domain/valueobject"
+	sqlitedao "topologyinventory/internal/framework/adapters/output/sqlite/dao"
 	"topologyinventory/internal/framework/adapters/output/sqlite/data"
 	sqlitemappers "topologyinventory/internal/framework/adapters/output/sqlite/mappers"
 )
@@ -14,17 +15,17 @@ import (
 var _ outputport.RouterManagementOutputPort = (*RouterManagementSQLiteAdapter)(nil)
 
 type RouterManagementSQLiteAdapter struct {
-	store *SQLiteStore
+	dao *sqlitedao.RouterManagementDAO
 }
 
 func NewRouterManagementSQLiteAdapter(
 	store *SQLiteStore,
 ) *RouterManagementSQLiteAdapter {
-	return &RouterManagementSQLiteAdapter{store: store}
+	return &RouterManagementSQLiteAdapter{dao: sqlitedao.NewRouterManagementDAO(store.db)}
 }
 
 func (a *RouterManagementSQLiteAdapter) RetrieveRouter(id valueobject.ID) (entity.Router, error) {
-	record, err := a.store.fetchRouterRecord(id.String())
+	record, err := a.dao.FetchRouterRecord(id.String())
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +35,7 @@ func (a *RouterManagementSQLiteAdapter) RetrieveRouter(id valueobject.ID) (entit
 		return nil, err
 	}
 
-	record.Routers, err = a.store.fetchChildRouterRecords(id.String())
+	record.Routers, err = a.dao.FetchChildRouterRecords(id.String())
 	if err != nil {
 		return nil, err
 	}
@@ -48,13 +49,13 @@ func (a *RouterManagementSQLiteAdapter) RemoveRouter(id valueobject.ID) (entity.
 		return nil, err
 	}
 
-	tx, err := a.store.beginTx()
+	tx, err := a.dao.BeginTx()
 	if err != nil {
 		return nil, err
 	}
 	defer tx.Rollback()
 
-	if err := a.store.deleteRouterRecord(tx, id.String()); err != nil {
+	if err := a.dao.DeleteRouterRecord(tx, id.String()); err != nil {
 		return nil, err
 	}
 
@@ -69,7 +70,7 @@ func (a *RouterManagementSQLiteAdapter) PersistRouter(router entity.Router) (ent
 	normalized := normalizeRouterIDs(router)
 	record := sqlitemappers.RouterSQLiteMapper{}.RouterDomainToData(normalized)
 
-	tx, err := a.store.beginTx()
+	tx, err := a.dao.BeginTx()
 	if err != nil {
 		return nil, err
 	}
@@ -85,25 +86,25 @@ func (a *RouterManagementSQLiteAdapter) PersistRouter(router entity.Router) (ent
 // writeRouterRecord writes a fully-populated RouterRecord tree in a single transaction:
 // the router itself, its switches (with networks), or its child routers.
 func (a *RouterManagementSQLiteAdapter) writeRouterRecord(tx *sql.Tx, record data.RouterRecord) error {
-	if err := a.store.replaceRouterRecord(tx, record); err != nil {
+	if err := a.dao.ReplaceRouterRecord(tx, record); err != nil {
 		return err
 	}
 
 	for _, sw := range record.Switches {
-		if err := a.store.replaceSwitchRecord(tx, sw); err != nil {
+		if err := a.dao.ReplaceSwitchRecord(tx, sw); err != nil {
 			return err
 		}
-		if err := a.store.replaceSwitchNetworks(tx, sw.SwitchID, sw.Networks); err != nil {
+		if err := a.dao.ReplaceSwitchNetworks(tx, sw.SwitchID, sw.Networks); err != nil {
 			return err
 		}
 	}
 
 	if record.RouterType == data.RouterTypeRecordCore {
-		if err := a.store.clearRouterChildren(tx, record.RouterID); err != nil {
+		if err := a.dao.ClearRouterChildren(tx, record.RouterID); err != nil {
 			return err
 		}
 		for _, child := range record.Routers {
-			if err := a.store.replaceRouterRecord(tx, child); err != nil {
+			if err := a.dao.ReplaceRouterRecord(tx, child); err != nil {
 				return err
 			}
 		}
@@ -114,7 +115,7 @@ func (a *RouterManagementSQLiteAdapter) writeRouterRecord(tx *sql.Tx, record dat
 
 // fetchSwitchesWithNetworks fetches all switches for a router and attaches their networks.
 func (a *RouterManagementSQLiteAdapter) fetchSwitchesWithNetworks(routerID string) ([]data.SwitchRecord, error) {
-	switchRecords, err := a.store.fetchSwitchRecordsByRouterID(routerID)
+	switchRecords, err := a.dao.FetchSwitchRecordsByRouterID(routerID)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +128,7 @@ func (a *RouterManagementSQLiteAdapter) fetchSwitchesWithNetworks(routerID strin
 		switchIDs[i] = sr.SwitchID
 	}
 
-	networkRecords, err := a.store.fetchNetworkRecordsBySwitchIDs(switchIDs)
+	networkRecords, err := a.dao.FetchNetworkRecordsBySwitchIDs(switchIDs)
 	if err != nil {
 		return nil, err
 	}

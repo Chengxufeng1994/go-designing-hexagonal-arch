@@ -4,27 +4,28 @@ import (
 	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/domain/entity"
 	"topologyinventory/internal/domain/valueobject"
+	sqlitedao "topologyinventory/internal/framework/adapters/output/sqlite/dao"
 	sqlitemappers "topologyinventory/internal/framework/adapters/output/sqlite/mappers"
 )
 
 var _ outputport.SwitchManagementOutputPort = (*SwitchManagementSQLiteAdapter)(nil)
 
 type SwitchManagementSQLiteAdapter struct {
-	store *SQLiteStore
+	dao *sqlitedao.SwitchManagementDAO
 }
 
 func NewSwitchManagementSQLiteAdapter(
 	store *SQLiteStore,
 ) *SwitchManagementSQLiteAdapter {
-	return &SwitchManagementSQLiteAdapter{store: store}
+	return &SwitchManagementSQLiteAdapter{dao: sqlitedao.NewSwitchManagementDAO(store.db)}
 }
 
 func (a *SwitchManagementSQLiteAdapter) RetrieveSwitch(id valueobject.ID) (entity.Switch, error) {
-	record, err := a.store.fetchSwitchRecord(id.String())
+	record, err := a.dao.FetchSwitchRecord(id.String())
 	if err != nil {
 		return entity.Switch{}, err
 	}
-	networkRecords, err := a.store.fetchNetworkRecordsBySwitchIDs([]string{id.String()})
+	networkRecords, err := a.dao.FetchNetworkRecordsBySwitchIDs([]string{id.String()})
 	if err != nil {
 		return entity.Switch{}, err
 	}
