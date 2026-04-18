@@ -82,9 +82,9 @@ Chapter 09 的重點不是再新增 domain、application、framework 功能，�
 
 目前 Go 版對應在：
 
-- [internal/domain/entity](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity)
-- [internal/domain/service](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/service)
-- [internal/domain/specification](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification)
+- [internal/domain/entity](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity)
+- [internal/domain/service](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/service)
+- [internal/domain/specification](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification)
 - [internal/domain/valueobject](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/valueobject)
 
 ### `application`

@@ -8,11 +8,11 @@ Chapter 02 的重點，從六角架構的邊界，轉向 domain hexagon 內部�
 
 目前實作主要集中在：
 
-- `topologyinventory/internal/domain/entity`
+- `topologyinventory/internal/domain/inventorycore/entity`
 - `topologyinventory/internal/domain/valueobject`
-- `topologyinventory/internal/domain/service`
+- `topologyinventory/internal/domain/inventorycore/service`
 - `topologyinventory/internal/domain/policy`
-- `topologyinventory/internal/domain/specification`
+- `topologyinventory/internal/domain/inventorycore/specification`
 
 ## Java 對照 Go
 
@@ -20,9 +20,9 @@ Chapter 02 的重點，從六角架構的邊界，轉向 domain hexagon 內部�
 
 | Java repo class | Go file | 說明 |
 | --- | --- | --- |
-| `domain.entity.Router` | `topologyinventory/internal/domain/entity/router.go` | 責任切分大致一致 |
-| `domain.entity.Switch` | `topologyinventory/internal/domain/entity/switch.go` | 責任切分大致一致 |
-| `domain.entity.Event` | `topologyinventory/internal/domain/entity/event.go` | parse 入口保留在 entity，實際 parser 放在 policy |
+| `domain.entity.Router` | `topologyinventory/internal/domain/inventorycore/entity/router.go` | 責任切分大致一致 |
+| `domain.entity.Switch` | `topologyinventory/internal/domain/inventorycore/entity/switch.go` | 責任切分大致一致 |
+| `domain.entity.Event` | `topologyinventory/internal/domain/inventorycore/entity/event.go` | parse 入口保留在 entity，實際 parser 放在 policy |
 | `domain.vo.RouterType` | `topologyinventory/internal/domain/valueobject/router_type.go` | typed string |
 | `domain.vo.SwitchType` | `topologyinventory/internal/domain/valueobject/switch_type.go` | typed string |
 | `domain.vo.Protocol` | `topologyinventory/internal/domain/valueobject/protocol.go` | typed string，並做 parser 輸入正規化 |
@@ -31,19 +31,19 @@ Chapter 02 的重點，從六角架構的邊界，轉向 domain hexagon 內部�
 | `domain.vo.Activity` | `topologyinventory/internal/domain/valueobject/activity.go` | 結構與 Java 版接近 |
 | `domain.vo.EventId` | `topologyinventory/internal/domain/valueobject/event_id.go` | 改成 string-backed value object，方向和 Java 一致 |
 | `domain.vo.ParsePolicyType` | `topologyinventory/internal/domain/valueobject/parse_policy_type.go` | Go 版使用 typed string |
-| `domain.service.RouterSearch` | `topologyinventory/internal/domain/service/router_search.go` | 以 predicate 做 router 篩選 |
-| `domain.service.EventSearch` | `topologyinventory/internal/domain/service/event_search.go` | 服務責任與 Java 版接近 |
-| `domain.service.NetworkOperation` | `topologyinventory/internal/domain/service/network_operation.go` | 服務責任接近，但修正了 CIDR 判斷 |
+| `domain.service.RouterSearch` | `topologyinventory/internal/domain/inventorycore/service/router_search.go` | 以 predicate 做 router 篩選 |
+| `domain.service.EventSearch` | `topologyinventory/internal/domain/inventorycore/service/event_search.go` | 服務責任與 Java 版接近 |
+| `domain.service.NetworkOperation` | `topologyinventory/internal/domain/inventorycore/service/network_operation.go` | 服務責任接近，但修正了 CIDR 判斷 |
 | `domain.policy.EventParser` | `topologyinventory/internal/domain/policy/event_parser.go` | 介面與共用 parser metadata |
 | `domain.policy.RegexEventParser` | `topologyinventory/internal/domain/policy/regex_event_parser.go` | 對齊目前 `testdata/event` 與 `testdata/events.txt` 格式 |
 | `domain.policy.SplitEventParser` | `topologyinventory/internal/domain/policy/split_event_parser.go` | 對齊目前 `testdata/event` 與 `testdata/events.txt` 格式 |
-| `domain.specification.Specification` | `topologyinventory/internal/domain/specification/specification.go` | generic Go interface |
-| `domain.specification.AbstractSpecification` | `topologyinventory/internal/domain/specification/abstract_specification.go` | 提供共用 `And(...)` 行為 |
-| `domain.specification.AndSpecification` | `topologyinventory/internal/domain/specification/and_specification.go` | 明確的組合式 specification |
-| `domain.specification.CIDRSpecification` | `topologyinventory/internal/domain/specification/cidr_specification.go` | 相同職責 |
-| `domain.specification.NetworkAmountSpecification` | `topologyinventory/internal/domain/specification/network_amount_specification.go` | 相同職責 |
-| `domain.specification.NetworkAvailabilitySpecification` | `topologyinventory/internal/domain/specification/network_availability_specification.go` | 相同職責 |
-| `domain.specification.RouterTypeSpecification` | `topologyinventory/internal/domain/specification/router_type_specification.go` | 相同職責 |
+| `domain.specification.Specification` | `topologyinventory/internal/domain/inventorycore/specification/specification.go` | generic Go interface |
+| `domain.specification.AbstractSpecification` | `topologyinventory/internal/domain/inventorycore/specification/abstract_specification.go` | 提供共用 `And(...)` 行為 |
+| `domain.specification.AndSpecification` | `topologyinventory/internal/domain/inventorycore/specification/and_specification.go` | 明確的組合式 specification |
+| `domain.specification.CIDRSpecification` | `topologyinventory/internal/domain/inventorycore/specification/cidr_specification.go` | 相同職責 |
+| `domain.specification.NetworkAmountSpecification` | `topologyinventory/internal/domain/inventorycore/specification/network_amount_specification.go` | 相同職責 |
+| `domain.specification.NetworkAvailabilitySpecification` | `topologyinventory/internal/domain/inventorycore/specification/network_availability_specification.go` | 相同職責 |
+| `domain.specification.RouterTypeSpecification` | `topologyinventory/internal/domain/inventorycore/specification/router_type_specification.go` | 相同職責 |
 
 目前明確存在的差異：
 
@@ -98,7 +98,7 @@ Chapter 02 並沒有改掉這個結構，而是把 domain 中心變厚。
 
 `Router` 仍然是核心 entity。
 
-- 檔案：`topologyinventory/internal/domain/entity/router.go`
+- 檔案：`topologyinventory/internal/domain/inventorycore/entity/router.go`
 - 身分：`RouterID`
 - 類型：`RouterType`
 - 關聯交換器：`NetworkSwitch`
@@ -117,7 +117,7 @@ Chapter 02 並沒有改掉這個結構，而是把 domain 中心變厚。
 
 `Switch` 是 Chapter 02 很明顯的新 entity。
 
-- 檔案：`topologyinventory/internal/domain/entity/switch.go`
+- 檔案：`topologyinventory/internal/domain/inventorycore/entity/switch.go`
 - 欄位：
   - `SwitchType`
   - `SwitchID`
@@ -132,7 +132,7 @@ Chapter 02 並沒有改掉這個結構，而是把 domain 中心變厚。
 
 `Event` 是和 parser/policy 線最直接相關的 entity。
 
-- 檔案：`topologyinventory/internal/domain/entity/event.go`
+- 檔案：`topologyinventory/internal/domain/inventorycore/entity/event.go`
 - 欄位：
   - `Timestamp`
   - `EventID`
@@ -257,7 +257,7 @@ Chapter 02 開始把某些不適合放在單一 entity 內的行為，搬進 dom
 
 ### RouterSearch
 
-- 檔案：`topologyinventory/internal/domain/service/router_search.go`
+- 檔案：`topologyinventory/internal/domain/inventorycore/service/router_search.go`
 
 責任：
 
@@ -267,7 +267,7 @@ Chapter 02 開始把某些不適合放在單一 entity 內的行為，搬進 dom
 
 ### EventSearch
 
-- 檔案：`topologyinventory/internal/domain/service/event_search.go`
+- 檔案：`topologyinventory/internal/domain/inventorycore/service/event_search.go`
 
 責任：
 
@@ -281,7 +281,7 @@ Chapter 02 開始把某些不適合放在單一 entity 內的行為，搬進 dom
 
 ### NetworkOperation
 
-- 檔案：`topologyinventory/internal/domain/service/network_operation.go`
+- 檔案：`topologyinventory/internal/domain/inventorycore/service/network_operation.go`
 
 責任：
 
@@ -375,13 +375,13 @@ Go 版這裡採用的是可運作的邏輯：
 
 對應檔案：
 
-- `topologyinventory/internal/domain/specification/specification.go`
-- `topologyinventory/internal/domain/specification/abstract_specification.go`
-- `topologyinventory/internal/domain/specification/and_specification.go`
-- `topologyinventory/internal/domain/specification/cidr_specification.go`
-- `topologyinventory/internal/domain/specification/network_amount_specification.go`
-- `topologyinventory/internal/domain/specification/network_availability_specification.go`
-- `topologyinventory/internal/domain/specification/router_type_specification.go`
+- `topologyinventory/internal/domain/inventorycore/specification/specification.go`
+- `topologyinventory/internal/domain/inventorycore/specification/abstract_specification.go`
+- `topologyinventory/internal/domain/inventorycore/specification/and_specification.go`
+- `topologyinventory/internal/domain/inventorycore/specification/cidr_specification.go`
+- `topologyinventory/internal/domain/inventorycore/specification/network_amount_specification.go`
+- `topologyinventory/internal/domain/inventorycore/specification/network_availability_specification.go`
+- `topologyinventory/internal/domain/inventorycore/specification/router_type_specification.go`
 
 #### Specification Interface
 

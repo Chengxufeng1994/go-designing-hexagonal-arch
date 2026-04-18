@@ -239,9 +239,9 @@ Chapter 03 的另一個重點，是把 wiring 放回應該放的位置，也就�
 | `RouterNetworkCLIAdapter` | [router_network_cli_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/input/stdin/router_network_cli_adapter.go) | 已有 | 以四參數方式轉換 raw input |
 | `RouterViewFileAdapter` | [router_view_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter.go) | 部分對齊 | Go 版目前用 seeded data，不是真讀 `routers.txt` |
 | `RouterNetworkFileAdapter` | [router_network_file_adapter.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/framework/adapters/output/file/router_network_file_adapter.go) | 已有 | 採獨立 in-memory sample store |
-| `Router` | [router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/router.go) | 已有 | 已對齊大部分責任 |
-| `Switch` | [switch.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/switch.go) | 已有 | 已對齊大部分責任 |
-| `RouterSearch` | [router_search.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/service/router_search.go) | 已有 | Go 版採注入用法 |
+| `Router` | [router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity/router.go) | 已有 | 已對齊大部分責任 |
+| `Switch` | [switch.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity/switch.go) | 已有 | 已對齊大部分責任 |
+| `RouterSearch` | [router_search.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/service/router_search.go) | 已有 | Go 版採注入用法 |
 | `RouterType` | [router_type.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/valueobject/router_type.go) | 已有 | typed string 版本 |
 
 ## 已一致的部分

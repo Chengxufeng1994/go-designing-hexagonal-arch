@@ -13,7 +13,7 @@
 ### Task 1: Add failing tests for the new value objects and entity
 
 **Files:**
-- Create: `topologyinventory/internal/domain/entity/switch_test.go`
+- Create: `topologyinventory/internal/domain/inventorycore/entity/switch_test.go`
 - Create: `topologyinventory/internal/domain/valueobject/ip_test.go`
 - Create: `topologyinventory/internal/domain/valueobject/network_test.go`
 - Create: `topologyinventory/internal/domain/valueobject/switch_id_test.go`
@@ -48,8 +48,8 @@ Expected: PASS for value object tests.
 ### Task 3: Implement the Switch entity
 
 **Files:**
-- Create: `topologyinventory/internal/domain/entity/switch.go`
-- Modify: `topologyinventory/internal/domain/entity/router.go`
+- Create: `topologyinventory/internal/domain/inventorycore/entity/switch.go`
+- Modify: `topologyinventory/internal/domain/inventorycore/entity/router.go`
 
 **Step 1: Add the entity**
 

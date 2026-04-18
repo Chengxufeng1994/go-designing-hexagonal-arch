@@ -13,8 +13,8 @@
 ### Task 1: Update tests and raw-output call sites
 
 **Files:**
-- Modify: `topologyinventory/internal/domain/entity/router_test.go`
-- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/inventorycore/entity/router_test.go`
+- Modify: `topologyinventory/internal/domain/inventorycore/entity/switch_test.go`
 - Modify: `topologyinventory/internal/domain/valueobject/network_test.go`
 - Modify: `topologyinventory/internal/domain/valueobject/router_id_test.go`
 - Modify: `topologyinventory/internal/domain/valueobject/switch_id_test.go`
@@ -36,8 +36,8 @@ Expected: FAIL because the current implementations still use simple string outpu
 ### Task 2: Implement pretty formatting and value accessors
 
 **Files:**
-- Modify: `topologyinventory/internal/domain/entity/router.go`
-- Modify: `topologyinventory/internal/domain/entity/switch.go`
+- Modify: `topologyinventory/internal/domain/inventorycore/entity/router.go`
+- Modify: `topologyinventory/internal/domain/inventorycore/entity/switch.go`
 - Modify: `topologyinventory/internal/domain/valueobject/router_id.go`
 - Modify: `topologyinventory/internal/domain/valueobject/switch_id.go`
 - Modify: `topologyinventory/internal/domain/valueobject/ip.go`

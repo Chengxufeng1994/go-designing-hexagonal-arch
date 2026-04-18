@@ -15,7 +15,7 @@
 **Files:**
 - Modify: `topologyinventory/internal/domain/valueobject/ip_test.go`
 - Modify: `topologyinventory/internal/domain/valueobject/network_test.go`
-- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/inventorycore/entity/switch_test.go`
 
 **Step 1: Write the failing tests**
 

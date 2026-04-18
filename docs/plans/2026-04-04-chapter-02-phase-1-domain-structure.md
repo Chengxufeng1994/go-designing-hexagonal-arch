@@ -30,11 +30,11 @@ Expected: FAIL because the new folder layout does not exist yet.
 ### Task 2: Create chapter 02 domain folders and move code
 
 **Files:**
-- Create: `topologyinventory/internal/domain/entity/router.go`
+- Create: `topologyinventory/internal/domain/inventorycore/entity/router.go`
 - Create: `topologyinventory/internal/domain/valueobject/router_id.go`
 - Create: `topologyinventory/internal/domain/valueobject/router_type.go`
-- Create: `topologyinventory/internal/domain/specification/router.go`
-- Create: `topologyinventory/internal/domain/service/router.go`
+- Create: `topologyinventory/internal/domain/inventorycore/specification/router.go`
+- Create: `topologyinventory/internal/domain/inventorycore/service/router.go`
 - Create: `topologyinventory/internal/domain/policy/router.go`
 - Delete: `topologyinventory/internal/domain/router.go`
 - Delete: `topologyinventory/internal/domain/router_id.go`

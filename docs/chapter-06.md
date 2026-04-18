@@ -56,11 +56,11 @@ business rule 不再只是「network 可不可以加進去」，而是和不同 
 
 ### Entities
 
-- [equipment.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/equipment.go)
-- [router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/router.go)
-- [core_router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/core_router.go)
-- [edge_router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/edge_router.go)
-- [switch.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/switch.go)
+- [equipment.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity/equipment.go)
+- [router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity/router.go)
+- [core_router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity/core_router.go)
+- [edge_router.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity/edge_router.go)
+- [switch.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity/switch.go)
 
 目前 hierarchy 可理解成：
 
@@ -91,18 +91,18 @@ Equipment
 
 目前已補齊的 specification 包括：
 
-- [specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/specification.go)
-- [abstract_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/abstract_specification.go)
-- [and_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/and_specification.go)
-- [cidr_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/cidr_specification.go)
-- [network_amount_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/network_amount_specification.go)
-- [network_availability_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/network_availability_specification.go)
-- [router_type_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/router_type_specification.go)
-- [same_country_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/same_country_specification.go)
-- [same_ip_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/same_ip_specification.go)
-- [empty_network_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/empty_network_specification.go)
-- [empty_router_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/empty_router_specification.go)
-- [empty_switch_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/specification/empty_switch_specification.go)
+- [specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/specification.go)
+- [abstract_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/abstract_specification.go)
+- [and_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/and_specification.go)
+- [cidr_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/cidr_specification.go)
+- [network_amount_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/network_amount_specification.go)
+- [network_availability_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/network_availability_specification.go)
+- [router_type_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/router_type_specification.go)
+- [same_country_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/same_country_specification.go)
+- [same_ip_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/same_ip_specification.go)
+- [empty_network_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/empty_network_specification.go)
+- [empty_router_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/empty_router_specification.go)
+- [empty_switch_specification.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/specification/empty_switch_specification.go)
 
 而且 `CoreRouter` / `EdgeRouter` 的 entity methods 已經開始直接用 specification，不再只是 local helper 判斷。
 
@@ -110,9 +110,9 @@ Equipment
 
 目前 domain services 已經重組成：
 
-- [router_service.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/service/router_service.go)
-- [switch_service.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/service/switch_service.go)
-- [network_service.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/service/network_service.go)
+- [router_service.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/service/router_service.go)
+- [switch_service.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/service/switch_service.go)
+- [network_service.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/service/network_service.go)
 
 目前這三條主線已經對齊 Chapter 06 的 naming 與責任方向。
 
@@ -133,13 +133,13 @@ Go 版不拆多個 `go.mod`，用 package 邊界表達 domain/application/framew
 
 目前最主要的未完全對齊點有兩個：
 
-1. [network_service.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/service/network_service.go) 還保留 `primarySwitch(...)`  
+1. [network_service.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/service/network_service.go) 還保留 `primarySwitch(...)`  
 這是 Chapter 05 遺留的單一 switch 假設。  
 你前面已經判斷這比較像 Chapter 07 再處理，所以目前先接受它作為過渡實作。
 
 2. `Event` 相關 artifact 仍在 domain tree 裡  
-- [event.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/entity/event.go)
-- [event_search.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/service/event_search.go)
+- [event.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/entity/event.go)
+- [event_search.go](/Users/bennycheng/Code/SideProjects/go-designning-hexagonal-arch/topologyinventory/internal/domain/inventorycore/service/event_search.go)
 
 這不代表 Chapter 06 設計錯，而是代表 repo 裡仍保留 Chapter 05 遺留物。
 

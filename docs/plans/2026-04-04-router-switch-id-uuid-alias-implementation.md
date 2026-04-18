@@ -14,8 +14,8 @@
 
 **Files:**
 - Modify: `topologyinventory/internal/application/usecases/router_view_input_port_test.go`
-- Modify: `topologyinventory/internal/domain/entity/router_test.go`
-- Modify: `topologyinventory/internal/domain/entity/switch_test.go`
+- Modify: `topologyinventory/internal/domain/inventorycore/entity/router_test.go`
+- Modify: `topologyinventory/internal/domain/inventorycore/entity/switch_test.go`
 - Modify: `topologyinventory/internal/domain/valueobject/switch_id_test.go`
 - Modify: `topologyinventory/internal/framework/adapters/input/stdin/router_view_cli_adapter_test.go`
 - Modify: `topologyinventory/internal/framework/adapters/output/file/router_view_file_adapter.go`
