@@ -5,8 +5,8 @@ import (
 
 	"topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/application/usecases"
-	"topologyinventory/internal/domain/entity"
-	"topologyinventory/internal/domain/service"
+	"topologyinventory/internal/domain/inventorycore/entity"
+	"topologyinventory/internal/domain/inventorycore/service"
 	"topologyinventory/internal/domain/valueobject"
 )
 

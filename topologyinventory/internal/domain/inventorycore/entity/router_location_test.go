@@ -3,7 +3,7 @@ package entity_test
 import (
 	"testing"
 
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 )
 

@@ -3,7 +3,7 @@ package specification
 import (
 	"fmt"
 
-	"topologyinventory/internal/domain/exception"
+	"topologyinventory/internal/domain/inventorycore/exception"
 )
 
 const MaximumAllowedNetworks = 6

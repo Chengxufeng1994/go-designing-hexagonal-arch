@@ -3,7 +3,7 @@ package specification_test
 import (
 	"testing"
 
-	"topologyinventory/internal/domain/specification"
+	"topologyinventory/internal/domain/inventorycore/specification"
 	"topologyinventory/internal/domain/valueobject"
 )
 

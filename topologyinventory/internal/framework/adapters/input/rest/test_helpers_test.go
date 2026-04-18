@@ -1,7 +1,7 @@
 package rest_test
 
 import (
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 )
 
@@ -13,6 +13,7 @@ type fakeRouterUseCase struct {
 	addRouterToCoreRouterFunc      func(entity.Router, entity.CoreRouter) (entity.CoreRouter, error)
 	removeRouterFromCoreRouterFunc func(entity.Router, entity.CoreRouter) (entity.Router, error)
 	changeLocationFunc             func(entity.Router, valueobject.Location) (entity.Router, error)
+	getRouterStatusFunc            func() string
 }
 
 func (f fakeRouterUseCase) CreateRouter(
@@ -85,6 +86,14 @@ func (f fakeRouterUseCase) ChangeLocation(
 	}
 
 	return router, nil
+}
+
+func (f fakeRouterUseCase) GetRouterStatus() string {
+	if f.getRouterStatusFunc != nil {
+		return f.getRouterStatusFunc()
+	}
+
+	return ""
 }
 
 type fakeSwitchUseCase struct {

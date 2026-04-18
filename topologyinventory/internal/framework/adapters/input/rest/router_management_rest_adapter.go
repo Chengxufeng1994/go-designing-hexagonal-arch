@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"topologyinventory/internal/application/usecases"
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 	restconverter "topologyinventory/internal/framework/adapters/input/rest/converter"
 	routerrequest "topologyinventory/internal/framework/adapters/input/rest/request/router"
@@ -25,6 +25,7 @@ func NewRouterManagementAdapter(
 }
 
 func (a RouterManagementAdapter) MountRoutes(r chi.Router) {
+	r.Get("/get-router-status", a.GetRouterStatus)
 	r.Get("/{id}", a.RetrieveRouter)
 	r.Delete("/{id}", a.RemoveRouter)
 	r.Post("/", a.CreateRouter)
@@ -279,6 +280,19 @@ func (a RouterManagementAdapter) ChangeLocation(w http.ResponseWriter, r *http.R
 	}
 
 	if err := json.NewEncoder(w).Encode(updatedRouter); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// GetRouterStatus godoc
+// @Summary Get router status
+// @Description Get router status
+// @Tags router
+// @Produce plain
+// @Success 200 {string} string
+// @Router /router/get-router-status [get]
+func (a RouterManagementAdapter) GetRouterStatus(w http.ResponseWriter, r *http.Request) {
+	if err := json.NewEncoder(w).Encode(a.routerManagementUseCase.GetRouterStatus()); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }

@@ -3,7 +3,7 @@ package entity
 import (
 	"fmt"
 
-	"topologyinventory/internal/domain/specification"
+	"topologyinventory/internal/domain/inventorycore/specification"
 	"topologyinventory/internal/domain/valueobject"
 )
 

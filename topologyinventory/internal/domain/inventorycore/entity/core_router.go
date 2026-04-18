@@ -4,7 +4,7 @@ import (
 	"errors"
 	"maps"
 
-	"topologyinventory/internal/domain/specification"
+	"topologyinventory/internal/domain/inventorycore/specification"
 	"topologyinventory/internal/domain/valueobject"
 )
 

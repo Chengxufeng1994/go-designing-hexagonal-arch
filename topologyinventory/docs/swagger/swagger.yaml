@@ -381,6 +381,19 @@ paths:
       summary: Change router location
       tags:
       - router
+  /router/get-router-status:
+    get:
+      description: Get router status
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      summary: Get router status
+      tags:
+      - router
   /switch/{id}:
     get:
       description: Retrieve a switch from an edge router

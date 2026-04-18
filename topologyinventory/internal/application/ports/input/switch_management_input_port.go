@@ -3,7 +3,7 @@ package input
 import (
 	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/application/usecases"
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 )
 

@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	inputport "topologyinventory/internal/application/ports/input"
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 )
 
@@ -168,5 +168,16 @@ func TestRouterManagementInputPortChangeLocation(t *testing.T) {
 
 	if coreRouter.Location.Country != "Germany" {
 		t.Fatalf("expected persisted country Germany, got %q", coreRouter.Location.Country)
+	}
+}
+
+func TestRouterManagementInputPortGetRouterStatus(t *testing.T) {
+	port := inputport.NewRouterManagementInputPort(newFakeRouterOutputPort())
+
+	actual := port.GetRouterStatus()
+	expected := "Router with IP(ipAddress=55.0.0.1, protocol=IPV4) is alive!"
+
+	if actual != expected {
+		t.Fatalf("expected %q, got %q", expected, actual)
 	}
 }

@@ -1,7 +1,7 @@
 package usecases
 
 import (
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 )
 
@@ -26,4 +26,5 @@ type RouterManagementUseCase interface {
 		coreRouter entity.CoreRouter,
 	) (entity.Router, error)
 	ChangeLocation(router entity.Router, location valueobject.Location) (entity.Router, error)
+	GetRouterStatus() string
 }

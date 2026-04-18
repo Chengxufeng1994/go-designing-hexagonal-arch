@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 	rest "topologyinventory/internal/framework/adapters/input/rest"
 )
@@ -250,6 +250,38 @@ func TestRouterManagementAdapterChangeLocationRejectsInvalidBody(t *testing.T) {
 
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("expected 400, got %d", rec.Code)
+	}
+}
+
+func TestRouterManagementAdapterGetRouterStatusSuccess(t *testing.T) {
+	r := chi.NewRouter()
+	expected := "Router with IP(ipAddress=55.0.0.1, protocol=IPV4) is alive!"
+
+	adapter := rest.NewRouterManagementAdapter(fakeRouterUseCase{
+		getRouterStatusFunc: func() string {
+			return expected
+		},
+	})
+
+	r.Route("/router", func(cr chi.Router) {
+		adapter.MountRoutes(cr)
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/router/get-router-status", nil)
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rec.Code)
+	}
+
+	var actual string
+	if err := json.Unmarshal(rec.Body.Bytes(), &actual); err != nil {
+		t.Fatalf("failed to unmarshal response: %v", err)
+	}
+
+	if actual != expected {
+		t.Fatalf("expected %q, got %q", expected, actual)
 	}
 }
 

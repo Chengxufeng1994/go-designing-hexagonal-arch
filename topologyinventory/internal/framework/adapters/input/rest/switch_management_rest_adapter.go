@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"topologyinventory/internal/application/usecases"
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 	restconverter "topologyinventory/internal/framework/adapters/input/rest/converter"
 	switchrequest "topologyinventory/internal/framework/adapters/input/rest/request/aswitch"

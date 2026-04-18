@@ -1,6 +1,6 @@
 package specification
 
-import "topologyinventory/internal/domain/exception"
+import "topologyinventory/internal/domain/inventorycore/exception"
 
 type EmptyNetworkSpecification struct {
 	BaseAbstractSpecification[NetworkHolder]

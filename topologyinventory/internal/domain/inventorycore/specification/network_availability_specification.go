@@ -1,7 +1,7 @@
 package specification
 
 import (
-	"topologyinventory/internal/domain/exception"
+	"topologyinventory/internal/domain/inventorycore/exception"
 	"topologyinventory/internal/domain/valueobject"
 )
 

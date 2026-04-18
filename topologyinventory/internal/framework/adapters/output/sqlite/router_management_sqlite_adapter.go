@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 	outputport "topologyinventory/internal/application/ports/output"
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 	sqlitedao "topologyinventory/internal/framework/adapters/output/sqlite/dao"
 	"topologyinventory/internal/framework/adapters/output/sqlite/data"

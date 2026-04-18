@@ -5,7 +5,8 @@ import (
 
 	outputport "topologyinventory/internal/application/ports/output"
 	"topologyinventory/internal/application/usecases"
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
+	"topologyinventory/internal/domain/status"
 	"topologyinventory/internal/domain/valueobject"
 )
 
@@ -108,4 +109,9 @@ func (inputPort RouterManagementInputPort) ChangeLocation(
 	}
 
 	return inputPort.PersistRouter(changed)
+}
+
+func (inputPort RouterManagementInputPort) GetRouterStatus() string {
+	routerInfo := status.RouterInfo{}
+	return routerInfo.GetRouterStatus()
 }

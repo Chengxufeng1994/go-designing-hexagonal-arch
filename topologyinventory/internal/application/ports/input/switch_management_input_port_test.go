@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	inputport "topologyinventory/internal/application/ports/input"
-	"topologyinventory/internal/domain/entity"
+	"topologyinventory/internal/domain/inventorycore/entity"
 	"topologyinventory/internal/domain/valueobject"
 )
 

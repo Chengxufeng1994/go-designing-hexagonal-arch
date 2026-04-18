@@ -192,6 +192,26 @@ const docTemplate = `{
                 }
             }
         },
+        "/router/get-router-status": {
+            "get": {
+                "description": "Get router status",
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "router"
+                ],
+                "summary": "Get router status",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/router/{id}": {
             "get": {
                 "description": "Retrieve a router from the network inventory",
