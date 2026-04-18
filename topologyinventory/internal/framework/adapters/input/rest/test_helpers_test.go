@@ -12,6 +12,7 @@ type fakeRouterUseCase struct {
 	persistRouterFunc              func(entity.Router) (entity.Router, error)
 	addRouterToCoreRouterFunc      func(entity.Router, entity.CoreRouter) (entity.CoreRouter, error)
 	removeRouterFromCoreRouterFunc func(entity.Router, entity.CoreRouter) (entity.Router, error)
+	changeLocationFunc             func(entity.Router, valueobject.Location) (entity.Router, error)
 }
 
 func (f fakeRouterUseCase) CreateRouter(
@@ -73,6 +74,17 @@ func (f fakeRouterUseCase) RemoveRouterFromCoreRouter(
 	}
 
 	return entity.RouterBase{}, nil
+}
+
+func (f fakeRouterUseCase) ChangeLocation(
+	router entity.Router,
+	location valueobject.Location,
+) (entity.Router, error) {
+	if f.changeLocationFunc != nil {
+		return f.changeLocationFunc(router, location)
+	}
+
+	return router, nil
 }
 
 type fakeSwitchUseCase struct {

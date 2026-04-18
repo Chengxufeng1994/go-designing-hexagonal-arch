@@ -97,3 +97,15 @@ func (inputPort RouterManagementInputPort) RemoveRouterFromCoreRouter(
 
 	return removed, nil
 }
+
+func (inputPort RouterManagementInputPort) ChangeLocation(
+	router entity.Router,
+	location valueobject.Location,
+) (entity.Router, error) {
+	changed, err := router.ChangeLocation(location)
+	if err != nil {
+		return nil, err
+	}
+
+	return inputPort.PersistRouter(changed)
+}

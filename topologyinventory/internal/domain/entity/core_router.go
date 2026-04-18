@@ -13,6 +13,7 @@ var (
 	ErrRouterIPConflict      = errors.New("router ip conflicts with core router")
 	ErrRoutersNotEmpty       = errors.New("child core router still has routers")
 	ErrSwitchesNotEmpty      = errors.New("child edge router still has switches")
+	ErrRouterLocationCountry = errors.New("router location country is not allowed")
 )
 
 type CoreRouter struct {
@@ -84,4 +85,14 @@ func (r *CoreRouter) RemoveRouter(anyRouter Router) (Router, error) {
 	removed := r.Routers[anyRouter.GetID()]
 	delete(r.Routers, anyRouter.GetID())
 	return removed, nil
+}
+
+func (r CoreRouter) ChangeLocation(location valueobject.Location) (Router, error) {
+	allowedCountrySpec := specification.NewAllowedCountrySpecification()
+	if err := allowedCountrySpec.Check(location); err != nil {
+		return nil, ErrRouterLocationCountry
+	}
+
+	r.Location = location
+	return r, nil
 }

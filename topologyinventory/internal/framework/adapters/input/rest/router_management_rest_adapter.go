@@ -28,8 +28,9 @@ func (a RouterManagementAdapter) MountRoutes(r chi.Router) {
 	r.Get("/{id}", a.RetrieveRouter)
 	r.Delete("/{id}", a.RemoveRouter)
 	r.Post("/", a.CreateRouter)
-	r.Post("/add", a.AddRouterToCoreRouter)
+	r.Post("/{routerId}/to/{coreRouterId}", a.AddRouterToCoreRouter)
 	r.Delete("/{routerId}/from/{coreRouterId}", a.RemoveRouterFromCoreRouter)
+	r.Post("/changeLocation/{routerId}", a.ChangeLocation)
 }
 
 // RetrieveRouter godoc
@@ -138,27 +139,20 @@ func (a RouterManagementAdapter) CreateRouter(w http.ResponseWriter, r *http.Req
 // @Summary Add router to core router
 // @Description Add a router into a core router
 // @Tags router
-// @Accept json
 // @Produce json
-// @Param addRouter body router.AddRouter true "Add Router"
+// @Param routerId path string true "Router ID"
+// @Param coreRouterId path string true "Core Router ID"
 // @Success 200 {object} entity.CoreRouter
 // @Failure 400 {string} string
-// @Router /router/add [post]
+// @Router /router/{routerId}/to/{coreRouterId} [post]
 func (a RouterManagementAdapter) AddRouterToCoreRouter(w http.ResponseWriter, r *http.Request) {
-	var addRouter routerrequest.AddRouter
-	err := json.NewDecoder(r.Body).Decode(&addRouter)
+	routerID, err := restconverter.IDFromPath(r, "routerId")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	routerID, err := valueobject.NewID(addRouter.RouterID)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	coreRouterID, err := valueobject.NewID(addRouter.CoreRouterID)
+	coreRouterID, err := restconverter.IDFromPath(r, "coreRouterId")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
@@ -244,6 +238,47 @@ func (a RouterManagementAdapter) RemoveRouterFromCoreRouter(
 	}
 
 	if err := json.NewEncoder(w).Encode(removedRouter); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// ChangeLocation godoc
+// @Summary Change router location
+// @Description Change the location of a router
+// @Tags router
+// @Accept json
+// @Produce json
+// @Param routerId path string true "Router ID"
+// @Param location body router.LocationChange true "Location Change"
+// @Success 200 {object} entity.RouterBase
+// @Failure 400 {string} string
+// @Router /router/changeLocation/{routerId} [post]
+func (a RouterManagementAdapter) ChangeLocation(w http.ResponseWriter, r *http.Request) {
+	routerID, err := restconverter.IDFromPath(r, "routerId")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	var locationChange routerrequest.LocationChange
+	if err := json.NewDecoder(r.Body).Decode(&locationChange); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	router, err := a.routerManagementUseCase.RetrieveRouter(routerID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	updatedRouter, err := a.routerManagementUseCase.ChangeLocation(router, locationChange.MapToDomain())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	if err := json.NewEncoder(w).Encode(updatedRouter); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }

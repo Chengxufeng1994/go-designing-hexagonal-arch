@@ -10,6 +10,7 @@ import (
 type Router interface {
 	Equipment
 	GetRouterType() valueobject.RouterType
+	ChangeLocation(location valueobject.Location) (Router, error)
 }
 
 var (
@@ -25,6 +26,11 @@ type RouterBase struct {
 }
 
 func (r RouterBase) GetRouterType() valueobject.RouterType { return r.RouterType }
+
+func (r RouterBase) ChangeLocation(location valueobject.Location) (Router, error) {
+	r.Location = location
+	return r, nil
+}
 
 func NewRouter(
 	id valueobject.ID,

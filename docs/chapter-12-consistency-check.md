@@ -108,7 +108,7 @@ Chapter 12 的核心是：
 - `GET /router/{id}`
 - `DELETE /router/{id}`
 - `POST /router/`
-- `POST /router/add`
+- `POST /router/{routerId}/to/{coreRouterId}`
 - `DELETE /router/{routerId}/from/{coreRouterId}`
 - `GET /switch/{id}`
 - `POST /switch/create/{edgeRouterId}`

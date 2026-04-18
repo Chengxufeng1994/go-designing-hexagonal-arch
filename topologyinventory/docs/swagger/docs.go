@@ -145,9 +145,9 @@ const docTemplate = `{
                 }
             }
         },
-        "/router/add": {
+        "/router/changeLocation/{routerId}": {
             "post": {
-                "description": "Add a router into a core router",
+                "description": "Change the location of a router",
                 "consumes": [
                     "application/json"
                 ],
@@ -157,15 +157,22 @@ const docTemplate = `{
                 "tags": [
                     "router"
                 ],
-                "summary": "Add router to core router",
+                "summary": "Change router location",
                 "parameters": [
                     {
-                        "description": "Add Router",
-                        "name": "addRouter",
+                        "type": "string",
+                        "description": "Router ID",
+                        "name": "routerId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Location Change",
+                        "name": "location",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/router.AddRouter"
+                            "$ref": "#/definitions/router.LocationChange"
                         }
                     }
                 ],
@@ -173,7 +180,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/entity.CoreRouter"
+                            "$ref": "#/definitions/entity.RouterBase"
                         }
                     },
                     "400": {
@@ -284,6 +291,48 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/entity.RouterBase"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/router/{routerId}/to/{coreRouterId}": {
+            "post": {
+                "description": "Add a router into a core router",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "router"
+                ],
+                "summary": "Add router to core router",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Router ID",
+                        "name": "routerId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Core Router ID",
+                        "name": "coreRouterId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/entity.CoreRouter"
                         }
                     },
                     "400": {
@@ -566,17 +615,6 @@ const docTemplate = `{
                 }
             }
         },
-        "router.AddRouter": {
-            "type": "object",
-            "properties": {
-                "coreRouterId": {
-                    "type": "string"
-                },
-                "routerId": {
-                    "type": "string"
-                }
-            }
-        },
         "router.CreateRouter": {
             "type": "object",
             "properties": {
@@ -594,6 +632,32 @@ const docTemplate = `{
                 },
                 "vendor": {
                     "type": "string"
+                }
+            }
+        },
+        "router.LocationChange": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "city": {
+                    "type": "string"
+                },
+                "country": {
+                    "type": "string"
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "longitude": {
+                    "type": "number"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "zipCode": {
+                    "type": "integer"
                 }
             }
         },

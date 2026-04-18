@@ -12,6 +12,7 @@ var (
 	ErrSwitchCountryMismatch  = errors.New("switch country mismatch")
 	ErrSwitchIPConflict       = errors.New("switch ip conflicts with edge router")
 	ErrSwitchNetworksNotEmpty = errors.New("switch networks not empty")
+	ErrRouterLocationCity     = errors.New("router location city is not allowed")
 )
 
 type EdgeRouter struct {
@@ -71,4 +72,19 @@ func (r *EdgeRouter) RemoveSwitch(anySwitch Switch) (Switch, error) {
 	removed := r.Switches[anySwitch.ID]
 	delete(r.Switches, anySwitch.ID)
 	return removed, nil
+}
+
+func (r EdgeRouter) ChangeLocation(location valueobject.Location) (Router, error) {
+	allowedCountrySpec := specification.NewAllowedCountrySpecification()
+	if err := allowedCountrySpec.Check(location); err != nil {
+		return nil, ErrRouterLocationCountry
+	}
+
+	allowedCitySpec := specification.NewAllowedCitySpecification()
+	if err := allowedCitySpec.Check(location); err != nil {
+		return nil, ErrRouterLocationCity
+	}
+
+	r.Location = location
+	return r, nil
 }

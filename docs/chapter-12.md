@@ -81,7 +81,7 @@ Chapter 12 的主線不是再改 domain、application 或 output adapters，而�
 - `GET /router/{id}`
 - `DELETE /router/{id}`
 - `POST /router/`
-- `POST /router/add`
+- `POST /router/{routerId}/to/{coreRouterId}`
 - `DELETE /router/{routerId}/from/{coreRouterId}`
 - `GET /switch/{id}`
 - `POST /switch/create/{edgeRouterId}`

@@ -137,3 +137,36 @@ func TestRouterManagementInputPortAddAndRemoveRouterFromCoreRouter(t *testing.T)
 		t.Fatalf("RemoveRouterFromCoreRouter() error = %v", err)
 	}
 }
+
+func TestRouterManagementInputPortChangeLocation(t *testing.T) {
+	fake := newFakeRouterOutputPort()
+	port := inputport.NewRouterManagementInputPort(fake)
+
+	routerID := mustInputID(t, "33333333-3333-3333-3333-333333333333")
+	router := entity.NewCoreRouter(
+		routerID,
+		inputTestVendor(),
+		inputTestModel(),
+		inputTestIP(),
+		inputTestLocation(),
+		nil,
+	)
+	fake.cores[routerID.String()] = router
+
+	updatedRouter, err := port.ChangeLocation(
+		router,
+		valueobject.NewLocation("street", "Berlin", "BE", 10115, "Germany", 1, 1),
+	)
+	if err != nil {
+		t.Fatalf("ChangeLocation() error = %v", err)
+	}
+
+	coreRouter, ok := updatedRouter.(entity.CoreRouter)
+	if !ok {
+		t.Fatalf("expected CoreRouter, got %T", updatedRouter)
+	}
+
+	if coreRouter.Location.Country != "Germany" {
+		t.Fatalf("expected persisted country Germany, got %q", coreRouter.Location.Country)
+	}
+}

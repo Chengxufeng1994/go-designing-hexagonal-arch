@@ -25,4 +25,5 @@ type RouterManagementUseCase interface {
 		router entity.Router,
 		coreRouter entity.CoreRouter,
 	) (entity.Router, error)
+	ChangeLocation(router entity.Router, location valueobject.Location) (entity.Router, error)
 }

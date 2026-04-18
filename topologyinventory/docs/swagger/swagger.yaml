@@ -95,13 +95,6 @@ definitions:
       networkName:
         type: string
     type: object
-  router.AddRouter:
-    properties:
-      coreRouterId:
-        type: string
-      routerId:
-        type: string
-    type: object
   router.CreateRouter:
     properties:
       ip:
@@ -114,6 +107,23 @@ definitions:
         type: string
       vendor:
         type: string
+    type: object
+  router.LocationChange:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      country:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      state:
+        type: string
+      zipCode:
+        type: integer
     type: object
   valueobject.IP:
     properties:
@@ -312,18 +322,20 @@ paths:
       summary: Remove router from core router
       tags:
       - router
-  /router/add:
+  /router/{routerId}/to/{coreRouterId}:
     post:
-      consumes:
-      - application/json
       description: Add a router into a core router
       parameters:
-      - description: Add Router
-        in: body
-        name: addRouter
+      - description: Router ID
+        in: path
+        name: routerId
         required: true
-        schema:
-          $ref: '#/definitions/router.AddRouter'
+        type: string
+      - description: Core Router ID
+        in: path
+        name: coreRouterId
+        required: true
+        type: string
       produces:
       - application/json
       responses:
@@ -336,6 +348,37 @@ paths:
           schema:
             type: string
       summary: Add router to core router
+      tags:
+      - router
+  /router/changeLocation/{routerId}:
+    post:
+      consumes:
+      - application/json
+      description: Change the location of a router
+      parameters:
+      - description: Router ID
+        in: path
+        name: routerId
+        required: true
+        type: string
+      - description: Location Change
+        in: body
+        name: location
+        required: true
+        schema:
+          $ref: '#/definitions/router.LocationChange'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/entity.RouterBase'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Change router location
       tags:
       - router
   /switch/{id}:
